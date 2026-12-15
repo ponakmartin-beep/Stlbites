@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>STL Bites</title>
+<meta name="description" content="Find and explore food in St. Louis and 60 miles around it: trucks, family shops, bakeries, sweets and drinks.">
+<meta name="theme-color" content="#18191C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="STL Bites">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;--bg:#18191C;--card:#24262A;--ink:#F3F4F6;--mut:#AEB3BB;--line:#3A3D43;--brand:#FF4B4B;--onb:#FFFFFF;--acc:#FF4B4B;--accink:#FFFFFF;--fam:#FF8A7A;--sw:#FF8AD8;--dot:#5CC8FF;--land:#1E2226;--park:#213A2A;--water:#2B6A92;--water2:#8FD0F5;--road:#D9A441;--roadc:#121417;--state:#5A6168;--urban:#272C31;--loc:#4A5058;--locc:#141618;--str:#32373D}
+*{min-width:0}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 56px)}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;max-width:720px;overflow-x:clip;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+h1,h2,.h{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0}
+header{padding:20px 16px 12px}
+h1{font-size:2rem;font-weight:800;letter-spacing:-.02em}
+header p{margin:4px 0 14px;color:var(--mut)}
+.sur{width:100%;padding:14px;border:0;border-radius:12px;background:var(--acc);color:var(--accink);font:800 1.15rem "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer}
+.note{margin:10px 0 0;font-size:.82rem;color:var(--mut)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:2px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(0,0,0,.07);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.tabs button{flex:1;max-width:140px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:14px;background:none;color:var(--mut);font:600 .76rem system-ui,sans-serif;cursor:pointer}
+.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-selected=true]{color:var(--brand);background:var(--bg)}
+.tabs button[aria-selected=true] svg{stroke-width:2.4}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+.sd{padding:10px 0 0}.sdn{margin:6px 0 0;font-size:.82rem;color:var(--mut)}
+.surp{margin:12px 0 0;padding:12px 0 14px;background:color-mix(in srgb,var(--acc) 20%,var(--bg))}
+.sh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:0 16px}.sh b{font:800 1.15rem "Bricolage Grotesque",system-ui,sans-serif}.sh span{color:var(--mut);font-size:.9rem}
+.surp .card{margin:10px 16px}.surp .row{margin:0 16px}
+.card{padding:16px;border-radius:16px}
+.ct{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.ct h2{font-size:1.15rem;line-height:1.25}
+.mi{flex:none;font-size:.85rem;font-weight:700;color:var(--mut)}
+.meta{margin:3px 0 0;color:var(--mut);font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tag{font-size:.74rem;font-weight:600;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}.tag.f{color:var(--fam);border-color:currentColor}.tag.n{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.nt{margin:10px 0 0;font-size:.95rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.known{margin:8px 0 0;font-size:.9rem;color:var(--mut)}.known b{color:var(--ink);font-weight:600;margin-right:4px}
+.next{margin:10px 0 0;padding:9px 11px;border-radius:10px;background:var(--bg);font-size:.9rem}.next span{color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.msheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}.msheet[hidden]{display:none}button.dbtn{background:none;font:inherit;cursor:pointer}button.lk.dbtn{border:0}.mbox{width:100%;max-width:480px;background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:18px max(16px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}.mbox h2{margin:0 0 4px;font-size:1.1rem}.mbtn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;background:var(--brand);color:var(--onb);font-weight:700;text-decoration:none;font-size:1rem}.mbtn+.mbtn{background:transparent;border:1px solid var(--line);color:var(--ink)}.mbtn:focus-visible{outline:3px solid var(--dot);outline-offset:2px}.mrem{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink)}.mrem input{width:20px;height:20px;accent-color:var(--brand)}.mbox .legend{margin:0;text-align:center}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border-radius:99px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:.9rem}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--onb)}.btn.ghost{border-style:dashed;color:var(--mut)}
+.mine{display:flex;gap:4px;margin-top:12px;padding-top:6px;border-top:1px solid var(--line)}
+.tg{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:0;border-radius:10px;background:none;color:var(--mut);font:600 .85rem system-ui,sans-serif;cursor:pointer}
+.tg svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tg[aria-pressed=true]{color:var(--brand);background:var(--bg)}.tg[aria-pressed=true] .fl{fill:currentColor}
+.more{margin:6px 0 2px}.more summary{display:inline-flex;align-items:center;min-height:44px;margin:0 16px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:var(--card);list-style:none}.more summary::-webkit-details-marker{display:none}
+.more[open] summary{background:var(--brand);color:var(--onb);border-color:var(--brand)}
+p.fl{margin:12px 16px 0;font-size:.8rem;font-weight:700;color:var(--mut)}
+.warn{margin:10px 16px 0;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 2px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 15px;min-height:44px;font:inherit;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--brand);color:var(--onb);border-color:var(--brand)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:12px 16px;padding:14px}
+.card.hl{outline:3px solid var(--acc)}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.card h2{font-size:1.2rem;font-weight:600}
+.sub{color:var(--mut);font-size:.9rem;margin:2px 0 8px}
+.b{display:inline-block;font-size:.74rem;padding:2px 8px;border-radius:99px;background:var(--line);margin:0 0 4px 4px;white-space:nowrap}
+.b.n{background:var(--acc);color:var(--accink);font-weight:700}
+.b.f{background:none;color:var(--fam);border:1px solid var(--fam)}
+ul.menu{list-style:none;margin:8px 0;padding:0}
+.menu li{display:flex;align-items:flex-end;gap:6px;font-size:.93rem;padding:2px 0}
+.menu i{flex:1;border-bottom:2px dotted var(--line);margin-bottom:5px;min-width:12px}
+.menu b{white-space:nowrap}
+.live{border-left:4px solid var(--acc);background:var(--bg);padding:8px 10px;margin:8px 0;border-radius:0 8px 8px 0}
+.live small{color:var(--mut)}
+a.lk{color:var(--brand);font-weight:600;margin-right:16px;display:inline-block;padding:11px 0}
+details{margin:6px 0;font-size:.9rem;color:var(--mut)}
+.row{display:flex;gap:8px;margin-top:10px}
+.act{flex:1;padding:9px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}
+.act[aria-pressed=true]{background:var(--brand);color:var(--onb);border-color:var(--brand)}
+.empty{margin:24px 16px;color:var(--mut)}
+.legend{font-size:.82rem;color:var(--mut);margin:0 16px}
+.stat{margin:14px 16px 0;font-weight:600}
+input{font:inherit;font-size:16px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box;margin-top:8px}
+.row input{margin-top:0;flex:1}
+select{font:inherit;font-size:16px;padding:9px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.sels{display:flex;gap:8px;flex-wrap:wrap;padding:8px 16px 0}.sels select{flex:1 1 140px}
+.mapc{position:relative;margin:10px 16px 6px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--land)}
+#mp{display:block;width:100%;aspect-ratio:4/5;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+@media(min-width:600px){#mp{aspect-ratio:5/4}}
+#mp:active{cursor:grabbing}
+.mbt{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.mbt button{width:48px;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 1.25rem system-ui;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.flow{stroke-dasharray:5 18;animation:fl 2.4s linear infinite}.flow.rv{animation-direction:reverse}
+@keyframes fl{to{stroke-dashoffset:-46}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pu 1.8s ease-out infinite}
+@keyframes pu{from{transform:scale(1);opacity:.85}to{transform:scale(2.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){.flow,.pulse{animation:none}.pulse{display:none}}
+.pl{paint-order:stroke;stroke:var(--land);stroke-linejoin:round;fill:var(--ink);font-weight:600}
+.zip{display:flex;gap:8px;padding:12px 16px 4px}.zip input{margin:0;flex:1;min-width:0;min-height:44px}.zip .act{flex:none;padding:9px 14px}.zip .go{background:var(--brand);color:var(--onb);border-color:var(--brand);font-weight:700}
+.near{margin:8px 16px}.near h3{font:600 1rem system-ui;margin:0 0 6px}
+.nr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 4px;min-height:56px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}
+.nr:first-of-type{border-top:0}.nr i{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--roadc);box-shadow:0 0 0 1px var(--line)}.nr span{flex:1;min-width:0}.nr small{color:var(--mut);display:block}.nr b{flex:none;font-size:.9rem;color:var(--mut)}
+.flt{margin:4px 0}.flt summary{padding:6px 16px;font-weight:600;color:var(--ink);cursor:pointer}
+.key{display:flex;gap:14px;flex-wrap:wrap;margin:6px 16px;font-size:.84rem;color:var(--mut)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid var(--ink)}
+.sq{border-radius:2px}
+.day{margin:14px 16px 4px;font-weight:700}
+.stop{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.stop:first-child{border-top:0}
+.stop small{color:var(--mut)}
+button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}img{max-width:100%}
+#ml{width:100%;height:min(70vh,560px)}
+.maplibregl-ctrl-attrib{font-size:11px}
+.maplibregl-ctrl-group{background:var(--card)!important}.maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1)}
+.maplibregl-ctrl-attrib.maplibregl-compact{background:rgba(36,38,42,.9)!important;color:var(--mut)}.maplibregl-ctrl-attrib a{color:var(--mut)!important}
+body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+</style>
+</head>
+<body>
+<header>
+<h1>STL Bites</h1>
+<p>Find new food in St. Louis and within 60 miles: trucks, family shops, bakeries, sweets and drinks.</p>
+<button class="sur" onclick="sur()">Surprise me</button><div class="chips sd" id="sd"></div><p class="sdn" id="sdn"></p>
+</header>
+<nav class="tabs" role="tablist"></nav>
+<main id="app"></main>
+<div id="msheet" class="msheet" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle"><h2 id="mtitle">Open directions in</h2><a id="mapple" class="mbtn" target="_blank" rel="noopener" onclick="pickMP('apple')">Apple Maps</a><a id="mgoogle" class="mbtn" target="_blank" rel="noopener" onclick="pickMP('google')">Google Maps</a><label class="mrem"><input type="checkbox" id="mrem"> Remember my choice</label><button class="act" onclick="$('#msheet').hidden=true">Cancel</button><p class="legend">You can change this later under My list.</p></div></div>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+const D=[
+{id:1,n:"Gioia’s Deli",k:"shop",c:"Italian deli",s:"",f:1,nw:0,h:"The Hill",la:38.6178,ln:-90.2812,w:"https://www.gioiasdeli.com/menu",t:"Open since 1918, owned by the Donley family.",m:[["Original Hot Salami, regular",11],["Original Hot Salami, large",13.5],["Hot Salami & Roast Beef, regular",11],["Chocolate chip cookie",2.5],["Kids sandwich",6]]},
+{id:2,n:"Ted Drewes Frozen Custard",k:"shop",c:"Frozen custard",s:"sweet",f:1,nw:0,h:"Chippewa St",la:38.5917,ln:-90.2925,w:"https://teddrewes.com",t:"Family-owned since 1929. Seasonal, so check hours.",m:[["The Christy (brownie, custard, caramel, hot fudge)",null],["Concrete (custard blended with toppings)",null]]},
+{id:3,n:"Momo King",k:"shop",c:"Nepalese",s:"",f:0,nw:0,h:"Affton, 709 Union Rd",la:38.553,ln:-90.33,w:"https://toast.app/r/momo-king/order",t:"Known for momo dumplings.",m:[["Orange chicken with rice",9.99],["Spicy chili fries",4.99],["Chatpate",2.99]]},
+{id:4,n:"Old City Delights",k:"truck",c:"South Indian",s:"",f:0,nw:0,h:"Location varies",m:[]},
+{id:5,n:"FUFU N’ Sauce",k:"truck",c:"West African",s:"",f:0,nw:0,h:"Location varies",w:"https://www.bestfoodtrucks.com/truck/fufu-n-sauce",t:"Started as a truck and has grown into a restaurant.",m:[["FUFU n’ Egusi (veg)",null],["FUFU n’ Egusi (beef)",null],["FUFU n’ Oxtail",null],["Jollof rice with beef stew",null],["Fried plantain",null]]},
+{id:6,n:"Five Aces Bar-B-Que",k:"truck",c:"BBQ",s:"",f:1,nw:0,h:"Location varies",w:"https://www.bestfoodtrucks.com/truck/five-aces-bar-b-que",t:"Run by the Ellis family. Prices are from its online ordering page.",m:[["Pulled pork sandwich",15],["Pulled chicken sandwich",15],["Smoked meat nachos",15],["Brisket Philly",21],["Black bean veggie burger",15],["Fresh cut fries",4]]},
+{id:7,n:"TreauX’s Cajun BBQ",k:"truck",c:"Cajun BBQ",s:"",f:0,nw:0,h:"Location varies",m:[]},
+{id:8,n:"Truckeria Del Valle",k:"truck",c:"Tacos",s:"",f:0,nw:0,h:"Location varies",m:[]},
+{id:9,n:"Crown Candy Kitchen",k:"shop",c:"Diner & candy shop",s:"sweet",f:1,nw:0,h:"Old North St. Louis",la:38.6483,ln:-90.1996,w:"https://crowncandykitchen.net",t:"Since 1913. Famous for malts and the Heart Stopping BLT. Prices are from a 2022 news report.",m:[["Sandwiches, from (egg salad)",5.75],["Signature sandwiches, up to (incl. Heart Stopping BLT)",12.25]]},
+{id:10,n:"Mai Lee",k:"shop",c:"Vietnamese & Chinese",s:"",f:1,nw:0,h:"Brentwood",la:38.6144,ln:-90.3492,t:"Run by the Tran family. Huge menu; known for St. Paul sandwiches.",m:[["St. Paul sandwich",null],["Spring rolls",null],["Pho",null]]},
+{id:11,n:"Takozz",k:"truck",c:"Mexican",s:"",f:0,nw:0,h:"Collinsville, IL (Metro East)",w:"http://www.takozz.com",t:"A truck plus a fast-casual spot. Prices are from its online ordering page.",m:[["Street tacos (3)",12.25],["Quesabirria with consomé",15.75],["Torta sandwich",13.75],["Cheese quesadilla",10],["Meat quesadilla",12.5],["Takozz nachos",13.25],["Street corn",6.5],["Churros",6.5]]},
+{id:12,n:"Havana’s Cuisine",k:"shop",c:"Cuban",s:"",f:1,nw:0,h:"Central West End",la:38.642,ln:-90.2625,w:"https://havanascuisine.com",t:"Family-run. Began as a market stall, then a truck, then a restaurant. It was moving from downtown, so confirm the address.",m:[["Cuban sandwich",null],["Ropa vieja",null],["Black bean soup",null],["Plantain chips",null]]},
+{id:13,n:"Homestyle Grill Food Truck",k:"truck",c:"American comfort",s:"",f:0,nw:0,h:"Location varies",w:"https://www.bestfoodtrucks.com/truck/homestyle-grill-food-truck-5959",m:[["Grilled chicken breast",null],["Chicken tenders",null],["Cheeseburger",null],["Beef Philly",null],["Chicken Philly",null],["Fried okra",null]]},
+{id:14,n:"Truck Norris STL",k:"truck",c:"American comfort",s:"",f:0,nw:0,h:"Location varies",w:"https://www.bestfoodtrucks.com/truck/truck-norris",t:"Listed as a top truck on Best Food Trucks.",m:[]},
+{id:15,n:"Wayno’s International Cuisine",k:"truck",c:"Global street food",s:"",f:0,nw:0,h:"Location varies",w:"https://www.bestfoodtrucks.com/truck/wayno-s-international-cuisine",m:[]},
+{id:16,n:"Blues Fired Pizza",k:"truck",c:"Wood-fired pizza",s:"",f:0,nw:0,a:"County",h:"Kiosk at 10800 Big Bend Rd, Kirkwood, plus trucks",la:38.565,ln:-90.432,w:"https://www.stlfta.com/member/BluesFiredPizza",ff:"BluesFiredPizza",t:"Three wood-fired pizza trucks and a kiosk in Kirkwood. The kiosk is listed open 11am–7:30pm most days this week.",m:[]},
+{id:17,n:"Buzz’s Hawaiian Grill",k:"truck",c:"Hawaiian",s:"",f:1,nw:0,a:"City",h:"Truck, plus a restaurant at 3457 Magnolia Ave",la:38.6085,ln:-90.2355,w:"https://www.stlfta.com/member/BZHawaiianGrill",ff:"BZHawaiianGrill",t:"Started by Thomas “Buzz” Moore and his wife Leta.",m:[["Poke",null],["Teriyaki",null],["Musubi",null],["Loco moco",null],["Kalua pig",null],["Banana pancakes (breakfast)",null]]},
+{id:18,n:"Hope and Smoke",k:"truck",c:"BBQ",s:"",f:0,nw:0,h:"Location varies",m:[["Pulled pork sandwich",null],["Brisket sandwich",null],["Smoked chicken wings",null],["Turkey ribs",null],["Loaded nachos",null],["Salmon tacos",null]]},
+{id:19,n:"Honey Bee Tea",k:"truck",c:"Tea",s:"drink",f:0,nw:0,h:"Location varies",t:"Was listed among trucks at a 2024 Missouri Botanical Garden market. Check that it is still active.",m:[]},
+{id:20,n:"StreetSweetzstl",k:"truck",c:"Desserts",s:"sweet",f:0,nw:0,h:"Location varies",t:"",m:[]},
+{id:21,n:"Al’s Steakhouse",k:"shop",c:"Steakhouse",s:"",f:1,nw:0,h:"North 1st Street",la:38.6397,ln:-90.185,t:"Family-owned since 1925, the city’s oldest single-family restaurant still in its original location.",m:[]},
+{id:22,n:"Adriana’s on the Hill",k:"shop",c:"Italian sandwiches",s:"",f:1,nw:0,h:"The Hill, 5101 Shaw Ave",la:38.6168,ln:-90.2792,t:"Owned and run by Adriana Fazio and her daughters. One of Tripadvisor’s top cheap eats.",m:[]},
+{id:23,n:"Kanoa’s Hawaiian Grill",k:"truck",c:"Hawaiian",s:"",f:1,nw:0,h:"Location varies",w:"https://kanoashawaiiangrill.com",t:"Run by a husband-and-wife team. Menu and next stop are posted on its Instagram.",m:[["Plate lunch: rice, mac salad and a protein",null],["Shoyu chicken",null],["Kalua pig",null],["Teriyaki beef",null]]}
+];
+// [name, s/t, cuisine, sweet|drink, family, area, neighborhood, lat, lng, note, website, streetfoodfinder handle]
+const E=[
+["Pappy’s Smokehouse","s","BBQ","",0,"City","Midtown",38.634,-90.225,"Memphis-style St. Louis BBQ, with thousands of Tripadvisor reviews."],
+["Taqueria El Bronco","s","Mexican","",0,"City","Cherokee Street",38.5935,-90.227,"2817 Cherokee St. Known for Mexican breakfast."],
+["Neveria La Vallesana","s","Ice cream","sweet",0,"City","Cherokee Street",38.5933,-90.2265,"2801 Cherokee St. A neveria, or Mexican ice cream shop."],
+["Diana’s Bakery","s","Mexican bakery","sweet",0,"City","Cherokee Street",38.593,-90.2285,"Conchas, plus handmade tamales on weekends."],
+["Banh Mi So","s","Vietnamese","",1,"City","South Grand",38.589,-90.2459,"4071 S. Grand. Run by Thomas and Lynn Truong, per an older list."],
+["King and I","s","Thai","",1,"City","South Grand",38.5955,-90.246,"3155 S. Grand. Open since 1980, per an older list."],
+["Chili Mac’s Diner","s","Diner","",0,"City","Downtown",38.6264,-90.1951,"510 Pine St. Retro diner; try a slinger."],
+["Pat Connolly Tavern","s","Tavern","",1,"City","Dogtown",38.6285,-90.2905,"6400 Oakland Ave. Family-run, per an older list."],
+["Union Loafers","s","Bakery","sweet",0,"City","Botanical Heights",38.62,-90.231,"Bread bakery and cafe. Ranked best in Missouri on a Yelp list."],
+["La Pâtisserie Chouquette","s","French bakery","sweet",0,"City","Botanical Heights",38.6215,-90.2385,"1626 Tower Grove Ave. Macarons and the Darkness croissant. Holds themed teas.","https://www.simonefaure.com/"],
+["Missouri Baking Company","s","Bakery","sweet",0,"City","The Hill",38.618,-90.2805,"2027 Edwards St. Baking since 1924."],
+["Vitale’s Bakery","s","Italian bakery","sweet",0,"City","The Hill",38.6185,-90.283,"Known for cannoli."],
+["SweetArt Bakeshop + Café","s","Vegan bakery","sweet",0,"City","Tower Grove South",38.6035,-90.2405,"2203 S. 39th St. Vegan treats since 2008."],
+["Clementine’s Naughty & Nice Ice Cream","s","Ice cream","sweet",0,"City","Lafayette Square",38.6149,-90.2181,"1637 S. 18th St. Several locations, plus a truck."],
+["The Fountain on Locust","s","Ice cream","sweet",0,"City","Midtown",38.6345,-90.2285,"3037 Locust. Sundaes, splits and shakes."],
+["Serendipity Homemade Ice Cream","s","Ice cream","sweet",0,"County","Webster Groves",38.59,-90.33,"Scoop shop in Webster Groves, plus a shop in The Grove."],
+["Café Napoli","s","Italian","",1,"County","Clayton",38.6477,-90.337,"7752 Forsyth. Founded 1989 by Tony and Kathy Pietoso."],
+["Balkan Treat Box","s","Balkan","",0,"County","Webster Groves",38.5926,-90.3573,"A truck and a restaurant. Known for ćevapi."],
+["Sides of Seoul","s","Korean","",0,"County","Overland",38.6992,-90.3665,"10084 Page Ave. Traditional Korean food."],
+["BJ’s Bar & Restaurant","s","Pizza","",1,"County","Florissant",38.7892,-90.3224,"184 Washington St. Same family since 1955, per an older list."],
+["Singers","s","Ice cream","sweet",1,"County","Wildwood",38.5828,-90.6629,"Owned by the Turnbough family."],
+["St. Louis Filipino Bread","s","Filipino bakery","sweet",0,"County","Maryland Heights",38.705,-90.427,"11654 Dorsett. Traditional Filipino baked goods."],
+["Gooey Louie","s","Gooey butter cake","sweet",0,"Greater STL","St. Louis area",null,null,"Known for gooey butter cake."],
+["Pharaoh’s Donuts","s","Donuts","sweet",0,"Greater STL","St. Louis area",null,null,"Old-school donuts."],
+["Made.by Lia","s","Cookies","sweet",0,"Greater STL","St. Louis area",null,null,"Jumbo chocolate chip cookies."],
+["Nathaniel Reid Bakery","s","Pastry","sweet",0,"Greater STL","St. Louis area",null,null,"Run by pastry chef Nathaniel Reid."],
+["Ices Plain & Fancy","s","Ice cream","sweet",0,"Greater STL","St. Louis area",null,null,"Highly rated on Yelp."],
+["Aya Sofia","s","Turkish","",0,"Greater STL","St. Louis area",null,null,"Listed as a best-value restaurant for 2026."],
+["Lona’s Lil Eats","s","Asian fusion soul food","",0,"City","2199 California Ave",38.604,-90.215,"James Beard-nominated; Asian fusion with vegetarian options. Rated 4.6 with about 800 Yelp reviews."],
+["Taqueria Hectorito","s","Mexican","",0,"Greater STL","St. Louis area",null,null,"A cheap-eats pick. Expect a wait on to-go orders."],
+["Arzola’s Fajitas + Margaritas","s","Mexican","",1,"Greater STL","St. Louis area",null,null,"Run by the Arzola family. Reviewers rave about the steak fajitas.","https://www.eatarzolas.com/menus"],
+["Tony’s on Main Street","s","Italian & steaks","",1,"St. Charles Co.","St. Charles",38.7845,-90.4812,"132 N. Main. Family-owned since 1998, run by a mother and son.","http://tonysonmain.com/"],
+["Napoli Sea","s","Seafood","",1,"St. Charles Co.","St. Charles",38.7935,-90.5277,"At the Streets of St. Charles. Owned by the Pietoso family."],
+["Salt + Smoke","s","BBQ","",0,"St. Charles Co.","St. Charles",38.779,-90.483,"St. Louis-style BBQ on Main Street. Also in University City.","https://saltandsmokestl.com/menu/"],
+["Hendricks BBQ","s","BBQ","",0,"St. Charles Co.","St. Charles",38.7715,-90.4835,"1200 S. Main."],
+["Meowski’s","s","Bakery","sweet",0,"St. Charles Co.","St. Charles",38.7822,-90.4815,"107 N. Main. Bread, croissants and pastries."],
+["Pomodoro E Mozzarella","s","Italian sandwiches","",1,"St. Charles Co.","St. Charles",null,null,"Family-owned and operated for 25+ years."],
+["BEAST Craft BBQ","s","BBQ","",0,"Metro East","Belleville",38.5201,-89.984,"20 S. Belt W. Counter-service smokehouse by David Sandusky."],
+["Cleveland-Heath","s","American","",0,"Metro East","Edwardsville",38.8114,-89.9532,"106 N. Main. Known for deviled eggs."],
+["Duke Bakery","s","Bakery","sweet",0,"Metro East","Alton",38.8906,-90.1843,"819 Henry St."],
+["Joe K’s Family Restaurant","s","Family restaurant","",1,"Metro East","Alton",38.8956,-90.1743,"2530 State St."],
+["Tony’s Steakhouse & Bar","s","Steakhouse","",0,"Metro East","Alton",38.8856,-90.1893,"102 W. 9th St."],
+["Gumbo 2 Geaux","s","Cajun","",0,"Metro East","Alton",38.8806,-90.1743,"1808 Washington Ave."],
+["222 Artisan Bakery & Cafe","s","Bakery","sweet",0,"Metro East","Edwardsville",38.8164,-89.9582,"222 St. Louis St."],
+["North Main Diner","s","Diner","",0,"Metro East","Edwardsville",38.8064,-89.9482,"146 N. Main St."],
+["Sneaky’s Burgers","s","Burgers","",0,"Metro East","Edwardsville",38.8134,-89.9502,"307 N. Main St."],
+["Fin Inn","s","Seafood","",1,"Metro East","Grafton",38.9712,-90.4343,"Known for turtle soup. Family-owned and operated."],
+["Who Dat’s","s","Cajun","",0,"Metro East","Collinsville",38.6753,-89.9896,"Cajun food in Collinsville."],
+["Rothchild’s Family Restaurant","s","Comfort food","",1,"Franklin Co.","Washington, MO",38.5581,-91.0123,"A local favorite since 1963."],
+["Schulte’s Bakery","s","Bakery","sweet",1,"Franklin Co.","Washington, MO",38.559,-91.0105,"Family-owned, with a 60-year history."],
+["The Braided Bakery","s","Bakery","sweet",1,"Jefferson Co.","Festus",38.2205,-90.396,"126 E. Main St. Run by James and Abbie Barton."],
+["The Corner Cup Micro Bakery","s","Bakery","sweet",0,"Jefferson Co.","Festus",38.2207,-90.3965,"2 E. Main St."],
+["Main & Mill Brewing Co.","s","Burgers & brews","",1,"Jefferson Co.","Festus",38.2203,-90.3955,"Family-owned brewery that also serves burgers."],
+["Petit Paree","s","French","",0,"Jefferson Co.","Festus",38.2204,-90.3948,"228 E. Main St."],
+["The Blue Owl Restaurant & Bakery","s","Bakery & lunch","sweet",0,"Jefferson Co.","Kimmswick, 6116 2nd St",38.3658,-90.3638,"Home cooking and a bakery famous for its Levee High Apple Pie."],
+["Bob’s Drive-In","s","Burgers & ice cream","sweet",0,"Jefferson Co.","Imperial, 5166 US Hwy 61/67",38.39,-90.375,"Burgers and creamy treats since 1959."],
+["Go Gyro Go","t","Gyros","",0,"Mobile","Location varies",null,null,"Was at a 2024 Missouri Botanical Garden market."],
+["Seoul Taco","t","Korean tacos","",0,"Mobile","Location varies",null,null,"Was at a 2024 Missouri Botanical Garden market."],
+["Heaterz Chicken","t","Chicken","",0,"Mobile","Location varies",null,null,"Was at a 2024 Missouri Botanical Garden market."],
+["Sando Shack","t","Sandwiches","",0,"Mobile","Location varies",null,null,"Was at a 2024 Missouri Botanical Garden market."],
+["Pizza Head","t","Pizza","",0,"Mobile","Location varies",null,null,"Was at a 2024 Missouri Botanical Garden market."],
+["Grace Meat + Three","t","Southern","",0,"Mobile","Location varies",null,null,"Was at a 2024 Missouri Botanical Garden market."],
+["Doggie Mac’s","t","Hot dogs & mac and cheese","",0,"Mobile","Location varies",null,null,"Gourmet hot dogs and baked mac and cheese.","https://www.stlfta.com/member/chefb01","chefb01"],
+["Cajun Seduction","t","Cajun","",0,"Mobile","Location varies",null,null,""],
+["The Crooked Boot","t","Cajun & Southern","",0,"Mobile","Location varies",null,null,""],
+["New York Tom’s Foodtruck","t","American comfort","",0,"Mobile","Location varies",null,null,""],
+["Macis’ Prime BBQ","t","BBQ","",0,"Mobile","Location varies",null,null,"Known for St. Louis-cut ribs.","https://www.stlfta.com/member/macisprimebbq"],
+["Andrew’s Bayou Ribs","t","BBQ","",0,"Mobile","Location varies",null,null,""],
+["57OH BBQ & Taco Co.","t","BBQ & tacos","",0,"Mobile","Location varies",null,null,""],
+["Peng Wingy Shaved Ice & Grill","t","Shaved ice & grill","sweet",0,"Mobile","Location varies",null,null,""],
+["Scoops of Joy","t","Ice cream","sweet",0,"Mobile","Location varies",null,null,"Ice cream truck; member of the St. Louis Food Truck Association.","https://www.stlfta.com/member/Stlouisicecreamtruck","Stlouisicecreamtruck"],
+["TOO Sweetz Dessert STL","t","Desserts","sweet",0,"Mobile","Location varies",null,null,""],
+// STL Top 100 (via St. Louis Mom)
+["Sado","s","Japanese & sushi","",0,"City","The Hill",38.6165,-90.2775,"5201 Shaw Ave. No. 1 on Ian Froeb’s 2025 STL Top 100.","https://sado-stl.com"],
+["Indo","s","Asian","",0,"City","Botanical Heights",38.6205,-90.2425,"Chef Nick Bognar’s first restaurant, on the STL Top 100."],
+["Mainlander","s","Tasting menu","",0,"City","Central West End",38.6405,-90.2615,"8 S. Euclid Ave. Menu changes monthly; one of the more affordable tasting menus.","https://mainlanderstl.com"],
+["Menya Rui","s","Ramen","",0,"City","South City",38.5925,-90.2905,"3453 Hampton Ave. Counter seats, no takeout, and the line moves fast.","http://www.menyarui.com"],
+["Sugarwitch","s","Ice cream sandwiches","sweet",0,"City","Carondelet",38.5545,-90.2605,"In the Old Carondelet Bakery. Flavors change monthly; try a queen cone.","https://www.sugarwitchic.com/"],
+["No Ordinary Rabbit","s","Restaurant","",0,"City","Botanical Heights",38.6215,-90.2405,"On the 2025 STL Top 100.","https://noordinaryrabbitstl.com"],
+["Esca","s","Restaurant","",0,"County","Delmar Loop",38.6555,-90.3005,"On the 2025 STL Top 100.","https://bengelina.com/esca"],
+["Wright’s Tavern","s","American","",0,"County","Clayton",38.6445,-90.3295,"7624 Wydown Blvd. Small and special-occasion; tables release monthly.","https://wrightswydown.com"],
+["Bar Moro","s","Restaurant","",0,"County","Clayton",38.6495,-90.338,"On the 2025 STL Top 100.","https://bengelina.com/bar-moro"],
+["Nobu’s","s","Japanese","",0,"County","University City",38.673,-90.346,"On the 2025 STL Top 100.","https://nobustl.com"],
+["Telva at the Ridge","s","Mediterranean","",0,"County","Webster Groves",38.5935,-90.355,"Inside Rolling Ridge Nursery, from the Balkan Treat Box team. Good for brunch.","https://www.telvastl.com/"],
+["Bagel Union","s","Bagels","",0,"County","Webster Groves",38.5925,-90.3445,"From the Union Loafers team. Order at the counter.","https://bagel-union.com/"],
+["Napoli Bros Pizza and Pasta","s","Pizza & pasta","",0,"County","Chesterfield",38.6655,-90.585,"At The District, with a patio and happy hour.","https://www.napolistl.com/"],
+["Root Food + Wine","s","Restaurant","",0,"St. Charles Co.","Augusta",38.5728,-90.8818,"On the 2025 STL Top 100.","https://rootfoodwine.com"],
+["Taberu","t","Sushi pop-ups","",0,"Mobile","Pop-ups and catering",null,null,"Chef Heidi Hamamura’s sushi platters. Watch Instagram for pop-ups.","https://instagram.com/taberu_stl"],
+// Tripadvisor
+["Sugarfire Smoke House","s","BBQ","",0,"City","Downtown",38.6305,-90.1915,"No. 1 on Tripadvisor’s St. Louis list. Several locations.","https://sugarfiresmokehouse.com/menu/"],
+["Fitz’s","s","Burgers & root beer","drink",0,"County","Delmar Loop",38.6555,-90.3045,"Root beer bottler with burgers and floats.","http://www.fitzsrootbeer.com/menu/"],
+["Charlie Gitto’s On the Hill","s","Italian","",0,"City","The Hill",38.6165,-90.2785,"In Tripadvisor’s top 10 for St. Louis."],
+["Anthonino’s Taverna","s","Italian & pizza","",0,"City","The Hill",38.6145,-90.2825,"Homemade pasta and ravioli get the praise."],
+["Mama’s on The Hill","s","Sicilian","",0,"City","The Hill",38.6165,-90.2805,"Tiramisu and cannoli get good reviews."],
+["Zia’s on The Hill","s","Italian","",0,"City","The Hill",38.617,-90.2795,"Over 1,000 Tripadvisor reviews."],
+["Favazza’s The Hill","s","Italian","",0,"City","The Hill",38.6185,-90.2775,"Known for toasted ravioli.","https://favazzas.com/#menus"],
+["Rooster","s","Crepes & brunch","",0,"City","Downtown",38.6305,-90.1945,"1104 Locust St, plus a South Grand spot. Crepes and breakfast."],
+["Broadway Oyster Bar","s","Cajun & seafood","",0,"City","Downtown",38.6175,-90.1935,"Cajun and Creole seafood.","http://www.broadwayoysterbar.com/menu.html"],
+["Eleven Eleven Mississippi","s","Italian & American","",0,"City","Lafayette Square",38.6155,-90.2065,"Tripadvisor top 10."],
+["Schlafly Tap Room","s","Brewpub","",0,"City","Downtown West",38.6335,-90.2085,"Brewpub in an old building; fish and chips are a favorite."],
+["Lombardo’s Trattoria","s","Italian","",0,"City","Downtown",38.6285,-90.2075,"Near Union Station.","https://www.lombardosrestaurants.com/trat-dinner-menu.html"],
+["Carmine’s Steak House","s","Steakhouse","",0,"City","Downtown",38.6255,-90.1885,"","http://www.lombardosrestaurants.com/carm-dinner-menu.html"],
+["Three Sixty","s","Rooftop bar & food","",0,"City","Downtown",38.6255,-90.1895,"Known for the view; a happy hour pick."],
+["Stacked STL","s","Burgers","",0,"City","Carondelet",38.5545,-90.2615,"Rated 4.7 on Tripadvisor."],
+["John D. McGurk’s Irish Pub","s","Irish pub","",0,"City","Soulard",38.6085,-90.2075,"Fish and chips and a big beer list."],
+["Blues City Deli","s","Deli","",0,"City","Benton Park",38.6045,-90.2115,"Tripadvisor’s top-rated cheap eat in St. Louis."],
+["Bogart’s Smokehouse","s","BBQ","",0,"City","Soulard",38.6105,-90.2035,"Rated 4.7 on Tripadvisor."],
+["Big Daddy’s","s","Bar & grill","",0,"City","Soulard",38.6075,-90.2025,"It is a bar, so it is not really for kids.","https://bigdaddyssoulardbar.com/menu/"],
+["Chava’s Mexican Restaurant","s","Mexican","",0,"City","Soulard",38.6105,-90.2025,"Known for its salsa."],
+["Egg","s","Breakfast","",0,"City","Gravois Ave",38.6055,-90.2195,"Try the cornbread benedict."],
+["Kingside Diner","s","Diner","",0,"City","Central West End",38.6435,-90.2655,"Slingers and avocado toast.","https://kingsidediner.com/menu/"],
+["Kain Tayo Filipino Cuisine","s","Filipino","sweet",1,"City","Midtown, 2700 Locust St",38.6335,-90.2165,"Run by a couple from Bulacan. Halo-halo, homemade ice cream and other desserts."],
+["Sauce on the Side","s","Calzones","",0,"City","Downtown",38.6305,-90.1935,"Calzones; delivers downtown."],
+["Sidney Street Cafe","s","American","",0,"City","Benton Park",38.6055,-90.2135,"A fine-dining pick."],
+["The Crossing","s","Italian & French","",0,"County","Clayton",38.6485,-90.339,"Fine dining. Rated 4.7 on Tripadvisor."],
+["Pastaria","s","Italian & pizza","",0,"County","Clayton",38.6485,-90.3375,"","http://eatpastaria.com/stlouis/#menus"],
+["Oceano Bistro","s","Seafood","",0,"County","Clayton",38.6495,-90.3425,""],
+["Hendel’s","s","American","",0,"County","Florissant",38.7885,-90.3235,"Rated 4.7 on Tripadvisor."],
+["Twisted Tree Steakhouse","s","Steakhouse","",0,"County","Sunset Hills",38.5355,-90.4105,"","https://twistedtreesteakhouse.com/menu-type/lunch-menu/"],
+["Kreis’ Steakhouse","s","Steakhouse","",0,"County","Frontenac",38.6305,-90.4105,"Known for prime rib."],
+["Shack Breakfast & Lunch","s","Breakfast","",0,"County","Frontenac",38.6285,-90.4175,""],
+["Gamlin’s Maplewood","s","Italian & American","",0,"County","Maplewood",38.6125,-90.3245,"New. Reviewers liked the meatballs and mushroom lasagna."],
+["The Concord Grill","s","Diner","",0,"County","Affton",38.551,-90.3275,"Homemade chicken and dumplings soup."],
+["Roberto’s Trattoria & Chophouse","s","Italian","",0,"County","Affton",38.552,-90.332,"Rated 4.7 on Tripadvisor; reviewers praise the hospitality."],
+// St. Louis Food Truck Association members
+["Cajun Kitchen of St. Louis","t","Cajun & Creole","",0,"Mobile","Location varies",null,null,"","https://www.stlfta.com/member/cajunkitchenstl","cajunkitchenstl"],
+["Clementine’s Creamery truck","t","Ice cream","sweet",0,"Mobile","Location varies",null,null,"Small-batch ice cream with vegan and gluten-free options.","https://www.stlfta.com/member/ClemintinesCreamery","ClemintinesCreamery"],
+["Cousins Maine Lobster MO","t","Seafood","",0,"Mobile","Location varies",null,null,"Locally owned truck from the Maine lobster brand seen on Shark Tank.","https://www.stlfta.com/member/cousinsmainemo","cousinsmainemo"],
+["Falafel Saha","t","Syrian","",0,"Mobile","Location varies",null,null,"Falafel and Syrian food.","https://www.stlfta.com/member/FalafelSaha","FalafelSaha"],
+["G Burrito","t","Mexican","",0,"Mobile","Location varies",null,null,"Cooked fresh on site every day.","https://www.stlfta.com/member/GBurrito","GBurrito"],
+["Juan Taco","t","Mexican","",0,"Mobile","Location varies",null,null,"Chef Juan cooks everything on site.","https://www.stlfta.com/member/JuanTaco","JuanTaco"],
+["Juicemasters","t","Juice & smoothies","drink",0,"Mobile","Location varies",null,null,"Fresh fruit and veggie juices and smoothies.","https://www.stlfta.com/member/juicemastersstl","juicemastersstl"],
+["K-Bop STL","t","Korean","",0,"Mobile","Location varies",null,null,"Korean BBQ in a bowl.","https://www.stlfta.com/member/kbopstl","kbopstl"],
+["Lomito Bonito","t","Chilean & Colombian","",0,"Mobile","Location varies",null,null,"Empanadas and arepas.","https://www.stlfta.com/member/lomitobonitoft","lomitobonitoft"],
+["O’Yess Doner Kebab","t","Turkish","",0,"Mobile","Location varies",null,null,"Turkish street food.","https://www.stlfta.com/member/OYessDonerKebab","OYessDonerKebab"],
+["Patty’s Cheesecakes","t","Cheesecake","sweet",0,"Mobile","Location varies",null,null,"Artisan cheesecakes and baked goods. Also at City Foundry.","https://www.stlfta.com/member/pattyscheesecakes","pattyscheesecakes"],
+["Speedway Eatery","t","American","",0,"Mobile","Location varies",null,null,"","https://www.stlfta.com/member/speedwayeatery","speedwayeatery"],
+["Steve’s Hot Dogs","t","Hot dogs","",0,"Mobile","Location varies",null,null,"Smoked dogs with loaded toppings.","https://www.stlfta.com/member/StevesHotDogs","StevesHotDogs"],
+["The Wingfather","t","Wings","",0,"Mobile","Location varies",null,null,"Wings, chicken sandwiches, tots and tenders.","https://www.stlfta.com/member/thewingfather","thewingfather"],
+["Under The Sun Sno Shack","t","Shaved ice","sweet",0,"Mobile","Location varies",null,null,"Cane-sugar shaved ice; allergen-conscious.","https://www.stlfta.com/member/UndertheSunSno","UndertheSunSno"],
+["Wikked Smokehouse","t","BBQ","",0,"Mobile","Location varies",null,null,"Smoked meats from a 330-gallon smoker.","https://www.stlfta.com/member/WikkedSmokehouse","WikkedSmokehouse"],
+["The Brunch Box","t","Brunch & wraps","",0,"Mobile","Location varies",null,null,"","https://www.stlfta.com/member/GetTheBrunchBox","GetTheBrunchBox"],
+["Taste-D-Burger STL","t","Burgers","",0,"Mobile","Location varies",null,null,"","https://www.stlfta.com/member/tasteDburgerSTL","tasteDburgerSTL"],
+["SoulFull","t","Soul food & BBQ","",0,"Mobile","Location varies",null,null,"","https://www.stlfta.com/member/soulfulltruckeatz","soulfulltruckeatz"],
+["The Spud Shack","t","American & Greek","",0,"Mobile","Location varies",null,null,"","https://www.stlfta.com/member/spudshackstl","spudshackstl"],
+["Dippidy Donuts","t","Donuts","sweet",0,"Mobile","Location varies",null,null,"","https://www.stlfta.com/member/DippidyDonuts","DippidyDonuts"],
+["Tomlin Burgers Wingz n Thingz","t","Burgers & wings","",0,"Mobile","Location varies",null,null,"","https://www.stlfta.com/member/tomlinburgers","tomlinburgers"],
+// Within about 25 miles of Imperial
+["The Dough Depot","s","Sandwiches & pizza","sweet",0,"Jefferson Co.","Kimmswick, 216 Market St",38.3655,-90.364,"Known for its pretzel bread, homemade soups and candies, and eight ice cream flavors. Has a walk-up window."],
+["The Delta Queen Port of Call","s","Fine dining","",0,"Jefferson Co.","Kimmswick, 6035 2nd St",38.3665,-90.3635,"Creole meatball sandwich and a Missouri heritage pork chop. One guide lists The Old House Steakhouse, a cabin from about 1770, at this same address, so check which is open."],
+["Quinn’s Quirks","s","Cafe & bakery","sweet",0,"Jefferson Co.","Kimmswick, 6025 3rd St",38.366,-90.3645,"Specialty coffee, hot chocolate and baked goods, plus a shop."],
+["Kimmswick Korner","s","Fudge & coffee","sweet",0,"Jefferson Co.","Kimmswick, 119 Market St",38.3652,-90.3648,"Over 30 fudge flavors, from praline to jalapeño, plus coffee and tea."],
+["Smokee Robinson’s Cajun Smokehouse","s","Cajun & BBQ","",0,"Jefferson Co.","Imperial, 102 Mill St",38.3648,-90.3638,"Jambalaya and gumbo, plus house-smoked ribs, brisket and thick-cut pork steak."],
+["Frankie Gianino’s Grill & Bar","s","Italian & American","",0,"Jefferson Co.","Imperial, 1209 Main St",38.372,-90.378,"Big portions: sandwiches, burgers, pasta and pizza."],
+["Fuji Sushi","s","Sushi","",0,"Jefferson Co.","Imperial, 1127 Main St",38.373,-90.379,"Sushi and tempura."],
+["Ruma’s Deli","s","Italian deli","",0,"Jefferson Co.","Imperial, 1129 Main St",38.3735,-90.3785,"Specialty sandwiches, salads and baked mostaccioli."],
+["Trattoria Giuseppe","s","Italian","",0,"Jefferson Co.","Antonia, 5442 Old State Route 21",38.405,-90.44,"Italian dishes with homemade ingredients."],
+["Holties Restaurant & Pub","s","Comfort food","",0,"Jefferson Co.","Barnhart, 1374 Old State Rd M",38.34,-90.42,"Chops, wings, breakfast and comfort food."],
+["Detour Grill and Bar","s","American","",0,"Jefferson Co.","2855 Seckman Rd",null,null,"Burgers, pasta and a patio beer garden."],
+["Cool Beans Java Cafe","s","Coffee & breakfast","drink",0,"Jefferson Co.","Hillsboro, 316 Locust St",38.2323,-90.563,"Breakfast, lunch, coffee and baked goods."],
+["Los Portales","s","Mexican","",0,"Jefferson Co.","Hillsboro, 201 Main St",38.2325,-90.5625,"Traditional Mexican dishes, including fajitas."],
+["Coyol Mexican Bar & Grill","s","Mexican","",0,"Jefferson Co.","De Soto, 12967 State Route 21",38.155,-90.56,""],
+["Granny Franny’s","s","American","",0,"Jefferson Co.","De Soto, 3191 Flucom Rd",null,null,"Platters, sandwiches and takeout pizza."],
+["Pogolino’s Pizza","s","Pizza","",0,"Jefferson Co.","Festus, 29 E Main St",38.2209,-90.3962,"Scratch-made pizza and sauces, with a cauliflower crust option. Also in De Soto at 530 N 2nd St."],
+["Gordon’s Stop Light Drive In","s","Burgers","",0,"Jefferson Co.","Crystal City, 500 Bailey Rd",38.226,-90.385,"Open since 1948; known for the Jumbo Burger."],
+["Rich’s Frozen Custard","s","Frozen custard","sweet",0,"Jefferson Co.","Crystal City, 101 S Truman Blvd",38.219,-90.379,"Sundaes, plus coffee and hot chocolate."],
+["Thai Rama","s","Thai","",0,"Jefferson Co.","Crystal City, 606 N Truman Blvd",38.229,-90.378,"Open since 2011; spice from Thai hot to not hot at all. Try the Crying Tiger."],
+["Main Street Cafe","s","Diner","",0,"Jefferson Co.","Crystal City, 902 N Truman Blvd",38.231,-90.3775,"Breakfast through dinner; fried catfish with hush puppies."],
+["Kettelhut’s Smokehouse","s","BBQ","",1,"Jefferson Co.","Crystal City, 1267 N Truman Blvd",38.236,-90.378,"Family-run Memphis-style BBQ with homemade sauce."],
+["La Pachanga","s","Mexican","",0,"Jefferson Co.","Crystal City, 900 S Truman Blvd",38.212,-90.38,"Traditional Mexican with a patio."],
+["Iguanas Mexican Bar & Grill","s","Mexican","",0,"Jefferson Co.","Crystal City, 907 N Truman Blvd",38.2315,-90.3785,"Good for groups."],
+["Lam’s Garden","s","Chinese","",0,"Jefferson Co.","Crystal City, 510 Bailey Rd",38.2262,-90.3855,""],
+["Taytro’s Bar & Bistro","s","Cajun","",0,"Jefferson Co.","Festus, 331 N Creek Dr",38.233,-90.412,"Live music on weekends; try the BBQ shrimpalaya."],
+["Brick Bistro and Brew","s","Sandwiches & pizza","",0,"Jefferson Co.","Festus, 218 E Main St",38.2204,-90.3952,"Chicken tinga tacos and a full bar."],
+["Krabby Daddy’s Seafood Eatery","s","Seafood","",0,"Jefferson Co.","Festus, 102 Pine St",38.221,-90.395,"Opened in 2019. Crab rolls and po’boys."],
+["QTea Vietnamese Cafe","s","Vietnamese","",0,"Jefferson Co.","Arnold, 671 Jeffco Blvd",38.437,-90.3765,"Rated 4.9."],
+["Sushi Ai","s","Sushi","",0,"Jefferson Co.","Arnold, 2000 Richardson Rd",38.425,-90.38,"Also in Eureka."],
+["Twisted Tavern STL","s","American","",0,"Jefferson Co.","Arnold, 3606 W Outer Rd",38.405,-90.395,""],
+["Smokee Mo’s","s","BBQ","",0,"Jefferson Co.","Arnold, 606 Jeffco Blvd",38.438,-90.376,""],
+["Puna Cafe","s","Cafe","",0,"Jefferson Co.","Arnold, 2202 Michigan Ave",38.432,-90.375,"Rated 4.8."],
+["Great Peking","s","Chinese","",0,"Jefferson Co.","Arnold, 669 Jeffco Blvd",38.4368,-90.3768,""],
+["Pomodoro’s Pasta & Subs","s","Italian","",0,"Jefferson Co.","Arnold, 3618 Jeffco Blvd",38.415,-90.383,""],
+["Dave’s Diner","s","Diner","",0,"Jefferson Co.","Arnold, 529 Jeffco Blvd",38.44,-90.375,""],
+["Harter Bakery","s","Bakery","sweet",0,"Jefferson Co.","Arnold, 4050 Jeffco Blvd",38.408,-90.388,""],
+["S&J Snoball Custard Shop","s","Snow cones & custard","sweet",0,"Jefferson Co.","Arnold, 3857 W Outer Rd",38.41,-90.393,""],
+["St. Louis Kolache","s","Kolaches","sweet",0,"Jefferson Co.","Arnold, 1249 Water Tower Pl",38.426,-90.385,""],
+["Singers Ice Cream (House Springs)","s","Ice cream","sweet",1,"Jefferson Co.","House Springs, 22 Gravois Station Rd",38.418,-90.575,"Second location of the Turnbough family’s shop. Rated 5."],
+["The Blue Owl Sweet Shoppe","s","Bakery","sweet",0,"Jefferson Co.","House Springs",38.421,-90.572,"Sweet shop from The Blue Owl in Kimmswick."],
+["Grind Coffee Company","s","Coffee","drink",0,"Jefferson Co.","House Springs, 4561 Gravois Rd",38.42,-90.568,""],
+["Osaka Sushi & Grill","s","Japanese","",0,"Jefferson Co.","House Springs, 38 Gravois Station Rd",38.4182,-90.5755,""],
+["Jesse’s Pizza & Wings","s","Pizza & wings","",0,"Jefferson Co.","House Springs, 5633 MO-21",null,null,""],
+["Twin Pikes Roastery","s","Coffee","drink",0,"Jefferson Co.","High Ridge, 2528 Gravois Rd",38.465,-90.53,"Rated 4.8."],
+["Toasted Coffee House","s","Coffee","drink",0,"Jefferson Co.","High Ridge, 3015 High Ridge Blvd",38.46,-90.532,"Rated 4.8."],
+["Company B BBQ","s","BBQ","",0,"Jefferson Co.","Byrnes Mill, 4583 Hunter Ln",38.43,-90.585,"Rated 4.8."],
+["Strutt’s Turkey Legs","t","Turkey legs","",0,"Mobile","Based in House Springs",null,null,"Food truck rated 5."],
+["Livin the Dream Ice Cream Trucks","t","Ice cream","sweet",0,"Mobile","Based in House Springs",null,null,""],
+["Tiger Soup Dumplings","s","Dim sum","",0,"County","Fenton, 98 Gravois Bluffs Cir",38.513,-90.448,"Rated 4.8."],
+["Tidy Jon’s Deli & Grill","s","Deli","",0,"County","Fenton, 12 Ferry St",38.513,-90.437,"Rated 5."],
+["Pick-a-Bone BBQ","s","BBQ","",0,"County","Fenton, 104 Schneider Dr",38.515,-90.445,"Rated 4.9."],
+["The Malt Shop","s","Ice cream","sweet",0,"County","Fenton, 1751 Smizer Station Rd",38.53,-90.47,""],
+["Gyro/Gyro","s","Mediterranean","",0,"County","Fenton, 657 Gravois Rd",38.51,-90.44,""],
+["Duck In Market","s","Cajun","",0,"County","Valley Park, 324 St. Louis Ave",38.549,-90.492,"Rated 4.9."],
+["Young’s Restaurant & Ice Creamery","s","American & ice cream","sweet",0,"County","Valley Park, 206 Meramec Station Rd",38.548,-90.49,""],
+["Hola! Mexican Food","s","Mexican","",0,"County","Eureka, 106 S Central Ave",38.502,-90.628,""],
+["La Finca Coffee","s","Coffee","drink",0,"County","Eureka, 104 S Central Ave",38.5022,-90.6282,""],
+["Sam’s Steakhouse","s","Steakhouse","",0,"County","Affton",38.553,-90.335,"Rated 4.7 on OpenTable."],
+["Trattoria Toscana","s","Italian","",0,"County","Sunset Hills",38.533,-90.405,"Rated 4.9 on OpenTable."],
+["The Mexican STL","s","Mexican","",0,"County","Crestwood",38.557,-90.38,"Contemporary Mexican."],
+["Joe Boccardi’s Ristorante","s","Italian & pizza","",0,"Metro East","Columbia, IL, 117 S Main St",38.4435,-90.2015,"St. Louis-style pizza and pasta."],
+["Bully’s Smokehouse","s","BBQ","",0,"Metro East","Columbia, IL, 1280 Columbia Centre",38.455,-90.205,"Slow-cooked Southern barbecue."],
+["Café on the Abbey","s","Cafe & brunch","sweet",0,"Metro East","Columbia, IL, 322 S Main St",38.441,-90.2015,"Breakfast, lunch and scratch desserts, with a monthly brunch."],
+["Merz on Main","s","Burgers & breakfast","",0,"Metro East","Columbia, IL, 210 S Main St",38.4425,-90.202,"Fish on Fridays, fried chicken on Sundays."],
+["Columbia City Saloon","s","Burgers","",0,"Metro East","Columbia, IL, 1101 Valmeyer Rd",38.43,-90.21,"Burgers with shuffleboard, bowling and live classic rock."],
+["Bean Tree Cafe","s","Coffee & breakfast","drink",0,"Metro East","Waterloo, IL, 219 S Main St",38.335,-90.1495,"Independent since 2012; roasts its own coffee."],
+["Frederico’s Restaurant","s","Italian","",1,"Metro East","Waterloo, IL, 114 N Main St",38.3365,-90.1495,"Family-owned since 2004."],
+["Dreamland Palace","s","German","",0,"Metro East","Waterloo, IL, 3043 IL-156",38.33,-90.21,"Sauerbraten and schnitzel in a restored 1875 stagecoach shop."],
+["Casa Romero","s","Mexican","",0,"Metro East","Waterloo, IL, 512 S Market St",38.332,-90.15,"House-made sauces."],
+["Gallagher’s Restaurant","s","American","",0,"Metro East","Waterloo, IL, 114 W Mill St",38.336,-90.151,"Burgers, steaks and a family-style Sunday meal."],
+["JV’s Downtown Bar & Grill","s","American","",0,"Metro East","Waterloo, IL, 117 N Main St",38.337,-90.1495,"Since 1985; hickory-smoked pork and chicken."],
+["Hank & Lilly’s Creekside","s","Bar & grill","",0,"Metro East","Maeystown, IL, 1026 Main St",38.225,-90.233,"Creekside outdoor seating."],
+// More Asian food
+["Pho Long","s","Vietnamese","",0,"County","University City, 8629 Olive Blvd",38.675,-90.352,"Pho with basil and lime; get eye round, flank, oxtail or beef meatballs."],
+["Kim Son Vietnamese Bistro","s","Vietnamese","",0,"County","University City, 8080 Olive Blvd",38.674,-90.341,"Live seafood tanks. Signature: whole Dungeness crab in tamarind sauce. Also pho and spring rolls."],
+["DD Mau Vietnamese Eatery","s","Vietnamese","drink",0,"County","Webster Groves, 20 Allen Ave",38.592,-90.355,"Vietnamese plus bubble tea and coffee. A second spot is at 11982 Dorsett Rd, Maryland Heights."],
+["Tiger 88 Banhmi & Boba","s","Vietnamese","drink",0,"County","Des Peres, 12055 Manchester Rd",38.598,-90.44,"Banh mi and bubble tea."],
+["Wei Hong Seafood Restaurant","s","Chinese dim sum","",0,"County","University City, 7740 Olive Blvd",38.6735,-90.335,"Dim sum from rolling carts, plus Peking duck."],
+["Wei Hong Bakery & Restaurant","s","Chinese bakery","sweet",0,"City","South Grand, 3175 S Grand Blvd",38.5945,-90.244,"Chinese bakery and restaurant."],
+["Chilispot","s","Szechuan","",0,"County","University City, 7930 Olive Blvd",38.6735,-90.338,"Szechuan and noodles; rated 4.5."],
+["Cate Zone Chinese Cafe","s","Chinese","",0,"County","University City, 8148 Olive Blvd",38.674,-90.343,"Rated 4.5 with over 400 reviews."],
+["Soup Dumplings STL","s","Chinese dumplings","",0,"County","University City, 8106 Olive Blvd",38.674,-90.342,""],
+["Wonton King","s","Chinese dim sum","",0,"County","University City, 8116 Olive Blvd",38.6742,-90.3425,"Dim sum and Hong Kong-style cafe dishes."],
+["Corner 17","s","Chinese","drink",0,"County","Delmar Loop, 6623 Delmar Blvd",38.6555,-90.3035,"Chinese food and bubble tea; over 1,000 reviews."],
+["Umami Seasons Hotpot","s","Chinese hot pot","",0,"County","Delmar Loop, 6602 Delmar Blvd",38.6553,-90.3033,""],
+["Akar","s","Asian fusion","",0,"County","Clayton, 7641 Wydown Blvd",38.6445,-90.3305,"Asian fusion with vegetarian options; rated 4.6."],
+["Lefty’s Fried Rice","s","Chinese","",0,"City","Fox Park, 3000 S Jefferson Ave",38.6015,-90.222,"Fried rice and noodles."],
+["Bo Fung Chinese Kitchen","s","Chinese","",0,"City","6810 Gravois Ave",38.567,-90.278,""],
+["Yen Ching","s","Chinese","",0,"County","Brentwood, 1012 S Brentwood Blvd",38.633,-90.343,""],
+["Old St. Louis Chop Suey","s","Chinese","",0,"City","4600 Chippewa St",38.588,-90.268,"Classic St. Louis chop suey, wings and Vietnamese dishes."],
+["Lemay Wok","s","Chinese","",0,"County","Lemay, 4530 Lemay Ferry Rd",38.505,-90.30,""],
+["Panda Chinese Restaurant","s","Chinese","",0,"County","South County, 11734 Baptist Church Rd",38.505,-90.37,""],
+["Sesame Chinese Restaurant","s","Chinese","",0,"County","Sunset Hills, 10500 Watson Rd",38.54,-90.405,""],
+["Fire Chicken","s","Korean","",0,"County","Overland, 10200 Page Ave",38.70,-90.37,"Korean fried chicken and ramen; rated 4.7."],
+["Tiny Chef","s","Korean","",0,"City","Bevo, 4701 Morganford Rd",38.585,-90.263,"Korean food and pizza; rated 4.9."],
+["Cafe Ganadara","s","Korean bakery cafe","sweet",0,"City","St. Louis Hills, 6413 Hampton Ave",38.566,-90.293,"Korean bakery and cafe."],
+["Kalbi Taco Shack","s","Korean","",0,"City","City Foundry, 3730 Foundry Way",38.6345,-90.237,"Korean-style tacos."],
+["Thai Mama","s","Thai","",0,"County","Maryland Heights, 1932 McKelvey Rd",38.723,-90.437,"Rated 4.6."],
+["Meyou","s","Thai","",0,"County","Webster Groves, 8162 Big Bend Blvd",38.59,-90.333,"Thai comfort food; rated 4.7."],
+["Katsuya STL","s","Japanese","",0,"County","Delmar Loop, 6301 Delmar Blvd",38.6555,-90.2925,"Rated 4.6."],
+["Top Sushi","s","Sushi","",0,"County","Maryland Heights, 1947 Schuetz Rd",38.693,-90.43,"Rated 4.6."],
+["Nami Ramen","s","Ramen","",0,"County","Clayton, 46 N. Central Ave",38.6485,-90.3345,"Try the fiery Jigoku ramen and pork belly buns."],
+["Robata","s","Ramen & izakaya","",0,"County","Maplewood, 7260 Manchester Rd",38.613,-90.318,"Miso corn ramen and grilled skewers."],
+["Nudo House","s","Ramen","",0,"County","Creve Coeur, 11423 Olive Blvd",38.679,-90.413,"Tantan-men and a banh mi pho dip."],
+["Midtown Sushi & Ramen","s","Ramen & sushi","",0,"City","Midtown, 3674 Forest Park Ave",38.6345,-90.235,"Hakata ramen and Nagasaki-style champon."],
+["Hawaii Poke","s","Poke","drink",0,"County","Creve Coeur, 12527 Olive Blvd",38.678,-90.44,"Poke, bubble tea and ramen."],
+["Saucy Porka","s","Asian & Latin fusion","",0,"City","Central West End, 3900 Laclede Ave",38.6365,-90.241,"Pan-Asian and Latin American mashups."],
+["Stew’s Food & Liquor","s","Asian fusion","",0,"City","Soulard, 1862 S 10th St",38.608,-90.204,"Asian fusion bar; rated 4.9."],
+["Kitchen 95","s","Asian noodles & soup","",0,"County","Overland, 2336 Woodson Rd",38.702,-90.38,""],
+["Maaji’s Street Kitchen","s","Indian","",0,"County","St. Ann, 3324 N Lindbergh Blvd",38.735,-90.395,"Indian street food; rated 4.9."],
+["Flavors Indian Cuisine","s","Indian","",0,"County","Des Peres, 12350 Manchester Rd",38.596,-90.445,""],
+["Basil India","s","Indian","",0,"City","South Grand, 3183 S Grand Blvd",38.594,-90.244,"Indian, plus some Thai and Chinese dishes."],
+["India’s Rasoi","s","Indian","",0,"City","Central West End, 25 N Euclid Ave",38.6455,-90.2615,"Try the Bollywood Popper, lamb chops and palak paneer."],
+["Gokul Indian Restaurant","s","Indian (vegetarian)","",0,"County","Delmar Loop, 6101 Delmar Blvd",38.656,-90.287,"All vegetarian. Saag paneer, korma and gulab jamun."],
+["House of India","s","Indian","",0,"County","University City, 8501 Delmar Blvd",38.661,-90.343,"Tandoori meats, lamb vindaloo and chicken karahi."],
+["Baba’s Restaurant","s","Pakistani & Indian","",0,"County","Overland, 10276 Page Ave",38.70,-90.371,"Halal; inside Saint Louis Halal Meat, Grocery & Foods."],
+["Sameem Afghan Restaurant","s","Afghan","",0,"City","The Grove, 4341 Manchester Ave",38.6265,-90.2615,"Rated 4.6 with over 600 reviews."],
+["Manileño","s","Filipino","sweet",1,"City","South Grand",38.5945,-90.2445,"Family-owned by the Torio family, with a bakery downstairs. Pancit, adobo, lumpia and ube treats."],
+["The Fattened Caf","s","Filipino BBQ","",0,"City","Tower Grove East, 3405 S Jefferson Ave",38.595,-90.224,"Filipino barbecue; rated 4.9."]
+];
+E.forEach((r,i)=>D.push({id:24+i,n:r[0],k:r[1]=="t"?"truck":"shop",c:r[2],s:r[3],f:r[4],nw:0,a:r[5],h:r[6],la:r[7],ln:r[8],t:r[9],w:r[10]||"",ff:r[11]||"",m:[]}));
+// verified links. mu = a menu on the place's own website; ord = an ordering site's menu
+const BFT="https://www.bestfoodtrucks.com/truck/";
+const LINKS={
+"Gioia’s Deli":{mu:"https://www.gioiasdeli.com/menu",w:""},
+"Sugarfire Smoke House":{mu:"https://sugarfiresmokehouse.com/menu/",w:""},
+"Fitz’s":{mu:"http://www.fitzsrootbeer.com/menu/",w:""},
+"Broadway Oyster Bar":{mu:"http://www.broadwayoysterbar.com/menu.html",w:""},
+"Lombardo’s Trattoria":{mu:"https://www.lombardosrestaurants.com/trat-dinner-menu.html",w:""},
+"Carmine’s Steak House":{mu:"http://www.lombardosrestaurants.com/carm-dinner-menu.html",w:""},
+"Twisted Tree Steakhouse":{mu:"https://twistedtreesteakhouse.com/menu-type/lunch-menu/",w:""},
+"Kingside Diner":{mu:"https://kingsidediner.com/menu/",w:""},
+"Pastaria":{mu:"http://eatpastaria.com/stlouis/#menus",w:""},
+"Favazza’s The Hill":{mu:"https://favazzas.com/#menus",w:""},
+"Arzola’s Fajitas + Margaritas":{mu:"https://www.eatarzolas.com/menus",w:""},
+"Salt + Smoke":{mu:"https://saltandsmokestl.com/menu/",w:""},
+"Big Daddy’s":{mu:"https://bigdaddyssoulardbar.com/menu/",w:""},
+"Three Sixty":{mu:"http://www.360-stl.com/menus/"},
+"Seoul Taco":{w:"https://www.seoultaco.com/",mu:"https://www.seoultaco.com/menu.html",fb:"https://facebook.com/SeoulTaco",ig:"https://instagram.com/seoultaco",ord:"https://order.online/business/seoul-taco-86812",t:"Korean tacos. Also has restaurants, including The Grove and Crestwood."},
+"Momo King":{w:"",ord:"https://toast.app/r/momo-king/order"},
+"Takozz":{ord:BFT+"takozz/menu"},
+"Five Aces Bar-B-Que":{w:"",ord:BFT+"five-aces-bar-b-que/menu"},
+"FUFU N’ Sauce":{w:"https://fufunsauce.squarespace.com/about-us",ord:"https://order.online/store/fufu-n%27-sauce-saint-louis-30673532",a:"County",h:"Storefront at 8100 Page Ave, University City, plus the truck",la:38.692,ln:-90.336,t:"Chef Adjo Honsou’s Togolese and West African food. Started as a truck and now has a storefront."},
+"Hope and Smoke":{ord:"https://customers.bestfoodtrucks.com/truck/hope-and-smoke/menu"},
+"Truck Norris STL":{ord:"https://bestfoodtrucks.com/truck/truck-norris/menu",t:"Its Ellisville restaurant closed, so check that the truck is still running."},
+"Wayno’s International Cuisine":{ord:"https://customers.bestfoodtrucks.com/truck/wayno-s-international-cuisine/menu"},
+"K-Bop STL":{ord:"https://customers.bestfoodtrucks.com/truck/k-bop-stl/menu",t:"Korean BBQ in a bowl. Also has spots on the Delmar Loop and Cherokee Street."},
+"Doggie Mac’s":{ord:BFT+"doggie-mac-s-food-truck/menu"},
+"Pizza Head":{ord:"https://order.toasttab.com/online/pizzaheadstl",t:"Listed on HappyCow, the vegan and vegetarian guide."},
+"The Brunch Box":{w:"https://eatthebox.net/?p=11",t:"Breakfast and brunch truck that also caters."},
+"Patty’s Cheesecakes":{w:"https://cityfoundrystl.com/directory/pattys-cheesecakes"},
+"Honey Bee Tea":{k:"shop",a:"Greater STL",h:"Brentwood, Oakville, St. Charles and Manchester",t:"Started as a truck and now has tea shops around the area, including Oakville."},
+"Grace Meat + Three":{k:"shop",a:"City",h:"The Grove",la:38.6265,ln:-90.2575,t:"Southern meat-and-three restaurant. Also runs the Grace Chicken + Fish food truck."},
+"Go Gyro Go":{t:"The founders also opened Orzo Mediterranean Grill."},
+"Heaterz Chicken":{t:"Hot chicken; now also has restaurants, including Kirkwood."},
+"Steve’s Hot Dogs":{h:"Truck, plus a restaurant at 3145 S Grand Blvd",la:38.5952,ln:-90.2443,a:"City",t:"Smoked dogs with loaded toppings, plus smashburgers."}};
+const MISSING=[];Object.entries(LINKS).forEach(([n,v])=>{const d=D.find(x=>x.n==n);if(d)Object.assign(d,v);else MISSING.push(n)});
+const LINKS2={
+"TreauX’s Cajun BBQ":{w:"https://treauxscajunbbq.com",fb:"https://www.facebook.com/TreauXsCajunBBQ",ig:"https://www.instagram.com/treauxscajunbbq"},
+"Five Aces Bar-B-Que":{w:"http://www.fiveacesbbq.com/"},
+"Truckeria Del Valle":{fb:"https://www.facebook.com/truckeriadelvalle",ig:"https://www.instagram.com/truckeriadel"},
+"Homestyle Grill Food Truck":{w:"http://homestylegrillstl.com"},
+"Truck Norris STL":{w:"https://www.trucknorrisstl.com/"},
+"Blues Fired Pizza":{w:"http://www.bluesfiredpizza.com",fb:"https://www.facebook.com/bluesfiredpizza",ig:"https://www.instagram.com/bluesfiredpizza"},
+"Buzz’s Hawaiian Grill":{w:"https://buzzshawaiiangrill.com/"},
+"Go Gyro Go":{w:"https://www.gogyrogostl.com/"},
+"Heaterz Chicken":{w:"http://www.heaterzchicken.com/",fb:"https://www.facebook.com/heaterzchicken"},
+"Doggie Mac’s":{w:"https://doggiemacsfoodtruck.com/",fb:"https://www.facebook.com/doggiemacsfoodtruck",ig:"https://www.instagram.com/doggiemacs"},
+"Cajun Seduction":{w:"https://www.cajunseduction.com/"},
+"The Crooked Boot":{w:"http://thecrookedboot.com",fb:"https://www.facebook.com/thecrookedboot",ig:"https://www.instagram.com/thecrookedboot"},
+"New York Tom’s Foodtruck":{fb:"https://www.facebook.com/NYTFOODTRUCK/"},
+"Macis’ Prime BBQ":{ig:"https://www.stlfta.com/link/macisprimebbq/insta"},
+"Andrew’s Bayou Ribs":{w:"http://www.andrewsbayouribs.com/"},
+"FUFU N’ Sauce":{w:"http://fufunsauce.com",fb:"https://www.facebook.com/fufunsauce",ig:"https://www.instagram.com/fufunsauce"},
+"Clementine’s Creamery truck":{w:"https://www.clementinescreamery.com/"},
+"Cousins Maine Lobster MO":{w:"https://www.cousinsmainelobster.com/",fb:"https://www.facebook.com/CMLStLouisMO"},
+"G Burrito":{w:"https://www.burritog.com/",fb:"https://www.facebook.com/g-burrito-1854831354606114"},
+"K-Bop STL":{w:"http://www.kbopstl.com/",fb:"https://www.facebook.com/kbopstlouis",ig:"https://www.instagram.com/kbopstl"},
+"Patty’s Cheesecakes":{w:"https://www.pattyscheesecakes.com/",ig:"https://www.instagram.com/pattyscheesecake/"},
+"Speedway Eatery":{fb:"https://www.facebook.com/foodtruckspeedwayeatery"},
+"Steve’s Hot Dogs":{w:"https://www.steveshotdogsstl.com"},
+"Wikked Smokehouse":{w:"https://Wikked-Smokehouse.com",fb:"https://www.facebook.com/WikkedSmokehouse"},
+"Taste-D-Burger STL":{w:"https://www.tastedburger.com/"},
+"Dippidy Donuts":{w:"https://dippidydonuts.com/"},
+"The Spud Shack":{fb:"https://www.facebook.com/profile.php?id=100063781801414"}};
+Object.entries(LINKS2).forEach(([n,v])=>{const d=D.find(x=>x.n==n);if(!d){MISSING.push(n);return}if(v.w&&d.w&&/stlfta\.com|bestfoodtrucks|cityfoundrystl|squarespace/.test(d.w))d.pf=d.w;Object.assign(d,v)});
+const AR={1:"City",2:"City",3:"County",9:"City",10:"County",11:"Metro East",12:"City",21:"City",22:"City"};
+D.forEach(d=>{if(!d.a)d.a=AR[d.id]||"Mobile";if(d.n=="Gamlin’s Maplewood")d.nw=1;if(d.n=="Macis’ Prime BBQ")d.ff="macisprimebbq"});
+// This week's posted stops from stlfta.com: [truck, date, place, address, time, lat, lng]
+const AB=["Anheuser-Busch Brewery Lights","1200 Lynch St, St. Louis","5–9pm",38.5995,-90.2135];
+const STOPS=[
+["Blues Fired Pizza","2026-12-15","Mercy South","10010 Kennerly Rd, St. Louis","11am–2pm",38.506,-90.379],
+["K-Bop STL","2026-12-15","WashU Fort Lab","4370 Duncan Ave, St. Louis","11am–2pm",38.6325,-90.255],
+["The Brunch Box","2026-12-16","Mercy Hospital South","10010 Kennerly Rd, St. Louis","6:30–10:30am",38.506,-90.379],
+["Taste-D-Burger STL","2026-12-16","Charter, Town and Country","941 Charter Commons St, Town and Country","11am–1pm",38.63,-90.508],
+["SoulFull","2026-12-16","Scott Air Force Base","113 Ward Dr, Scott AFB, IL","11am–1pm",38.545,-89.852],
+["Wikked Smokehouse","2026-12-16","Earth City","1 Rider Trail S, Earth City","11am–2pm",38.768,-90.467],
+["Blues Fired Pizza","2026-12-16","WashU Fort Lab","4370 Duncan Ave, St. Louis","11am–2pm",38.6325,-90.255],
+["Blues Fired Pizza","2026-12-16","Safety National","1832 Schuetz Rd, St. Louis","11:30am–1:30pm",38.693,-90.428],
+["Blues Fired Pizza","2026-12-17","Charter, Riverport","14000 Riverport Dr, Maryland Heights","11am–1pm",38.738,-90.462],
+["SoulFull","2026-12-17","Scott Air Force Base","2300 East Dr, Scott AFB, IL","11am–1pm",38.54,-89.838],
+["The Spud Shack","2026-12-17","SSM Health","7980 Clayton Ave, St. Louis","11am–2pm",38.632,-90.33],
+["Dippidy Donuts","2026-12-17",...AB],
+["K-Bop STL","2026-12-18","WashU Food Truck Row","4525 Scott Ave, St. Louis","11am–2pm",38.6355,-90.2635],
+["Tomlin Burgers Wingz n Thingz","2026-12-18","314 Oasis","5874 Delmar Blvd, St. Louis","4–6pm",38.6555,-90.2905],
+["The Brunch Box","2026-12-18","Kimmswick Food Truck Fridays","6041 3rd St, Imperial","5–9pm",38.3575,-90.3785],
+["Dippidy Donuts","2026-12-18",...AB],
+["Dippidy Donuts","2026-12-19",...AB],
+["Dippidy Donuts","2026-12-20",...AB],
+["Blues Fired Pizza","2026-12-21","Harvest Ridge","1220 Harvest Ridge Dr, St. Charles","10:50am–1:20pm",38.766,-90.582],
+["Dippidy Donuts","2026-12-21",...AB]
+];
+const TOWNS=[["Downtown St. Louis",38.627,-90.199],["Clayton",38.6426,-90.3237],["Kirkwood",38.5834,-90.4068],["Webster Groves",38.5926,-90.3573],["Florissant",38.7892,-90.3224],["Chesterfield",38.6631,-90.5771],["Wildwood",38.5828,-90.6629],["St. Charles",38.7881,-90.4974],["O’Fallon",38.8106,-90.6998],["Wentzville",38.8114,-90.8529],["Alton",38.8906,-90.1843],["Edwardsville",38.8114,-89.9532],["Collinsville",38.6703,-89.9846],["Belleville",38.5201,-89.984],["Columbia, IL",38.4437,-90.2012],["Arnold",38.4328,-90.3776],["Imperial",38.37,-90.3785],["Festus",38.2206,-90.396],["Hillsboro",38.2323,-90.5629],["Eureka",38.5026,-90.6279],["Washington",38.5581,-91.0124],["Union",38.45,-91.0085],["Augusta",38.5728,-90.8818],["Grafton",38.9681,-90.4318],["Troy, IL",38.7292,-89.8832],["Waterloo, IL",38.3359,-90.1499]];
+const ZIP={};"63101 Downtown 38.631 -90.192|63102 Downtown 38.629 -90.186|63103 Midtown 38.632 -90.215|63104 Lafayette Square 38.612 -90.215|63106 Old North 38.645 -90.208|63107 Hyde Park 38.664 -90.212|63108 Central West End 38.645 -90.255|63109 St. Louis Hills 38.585 -90.295|63110 The Hill 38.618 -90.265|63111 Carondelet 38.562 -90.252|63112 West End 38.66 -90.282|63113 The Ville 38.658 -90.243|63115 Walnut Park 38.68 -90.24|63116 Tower Grove South 38.582 -90.265|63117 Richmond Heights 38.63 -90.325|63118 Benton Park 38.594 -90.225|63119 Webster Groves 38.59 -90.35|63120 North City 38.69 -90.262|63121 Normandy 38.705 -90.3|63122 Kirkwood 38.58 -90.42|63123 Affton 38.548 -90.325|63124 Ladue 38.64 -90.375|63125 Lemay 38.52 -90.295|63126 Crestwood 38.55 -90.38|63127 Sunset Hills 38.535 -90.41|63128 South County 38.49 -90.385|63129 Oakville 38.455 -90.32|63130 University City 38.665 -90.325|63131 Des Peres 38.615 -90.445|63132 Olivette 38.675 -90.375|63133 Pagedale 38.68 -90.305|63134 Berkeley 38.74 -90.34|63135 Ferguson 38.75 -90.3|63136 Jennings 38.74 -90.26|63137 Bellefontaine Neighbors 38.75 -90.215|63138 Spanish Lake 38.79 -90.215|63139 Lindenwood Park 38.61 -90.29|63140 Kinloch 38.74 -90.32|63141 Creve Coeur 38.66 -90.455|63143 Maplewood 38.612 -90.32|63144 Brentwood 38.62 -90.35|63146 Maryland Heights 38.7 -90.475|63147 Baden 38.69 -90.215|63005 Wildwood 38.64 -90.64|63010 Arnold 38.425 -90.39|63011 Ballwin 38.605 -90.56|63012 Barnhart 38.345 -90.4|63015 Catawissa 38.41 -90.77|63016 Cedar Hill 38.355 -90.645|63017 Chesterfield 38.65 -90.535|63019 Crystal City 38.23 -90.38|63020 De Soto 38.14 -90.555|63021 Ballwin 38.57 -90.545|63023 Dittmer 38.29 -90.68|63025 Eureka 38.5 -90.63|63026 Fenton 38.505 -90.46|63028 Festus 38.215 -90.4|63031 Florissant 38.805 -90.345|63033 Florissant 38.795 -90.28|63034 Florissant 38.84 -90.29|63038 Wildwood 38.58 -90.66|63040 Wildwood 38.57 -90.63|63042 Hazelwood 38.78 -90.37|63043 Maryland Heights 38.725 -90.45|63044 Bridgeton 38.76 -90.42|63045 Earth City 38.77 -90.465|63048 Herculaneum 38.265 -90.385|63049 High Ridge 38.475 -90.535|63050 Hillsboro 38.255 -90.575|63051 House Springs 38.41 -90.57|63052 Imperial 38.385 -90.385|63053 Kimmswick 38.365 -90.365|63055 Labadie 38.525 -90.86|63056 Leslie 38.42 -91.225|63060 Lonedell 38.27 -90.82|63068 New Haven 38.605 -91.215|63069 Pacific 38.48 -90.74|63070 Pevely 38.285 -90.395|63072 Robertsville 38.37 -90.815|63073 St. Albans 38.59 -90.78|63074 St. Ann 38.725 -90.385|63077 St. Clair 38.345 -90.985|63080 Sullivan 38.21 -91.16|63084 Union 38.44 -91.0|63088 Valley Park 38.55 -90.49|63089 Villa Ridge 38.46 -90.88|63090 Washington 38.555 -91.02|63301 St. Charles 38.805 -90.48|63303 St. Charles 38.755 -90.54|63304 St. Charles 38.725 -90.61|63332 Augusta 38.58 -90.88|63341 Defiance 38.64 -90.78|63348 Foristell 38.8 -90.95|63365 New Melle 38.715 -90.875|63366 O'Fallon 38.81 -90.72|63367 Lake St. Louis 38.785 -90.79|63368 O'Fallon 38.755 -90.715|63369 Old Monroe 38.94 -90.75|63373 Portage des Sioux 38.925 -90.345|63376 St. Peters 38.79 -90.61|63379 Troy, MO 38.98 -90.98|63385 Wentzville 38.81 -90.86|63386 West Alton 38.87 -90.225|63390 Wright City 38.825 -91.02|62002 Alton 38.905 -90.155|62010 Bethalto 38.91 -90.04|62012 Brighton 39.04 -90.14|62018 Cottage Hills 38.91 -90.085|62024 East Alton 38.88 -90.1|62025 Edwardsville 38.815 -89.95|62028 Elsah 38.955 -90.355|62034 Glen Carbon 38.755 -89.975|62035 Godfrey 38.96 -90.215|62037 Grafton 38.975 -90.43|62040 Granite City 38.72 -90.13|62048 Hartford 38.835 -90.095|62059 Brooklyn 38.655 -90.17|62060 Madison 38.68 -90.155|62062 Maryville 38.725 -89.96|62067 Moro 38.93 -89.99|62084 Roxana 38.845 -90.065|62087 South Roxana 38.825 -90.06|62090 Venice 38.67 -90.17|62095 Wood River 38.86 -90.085|62097 Worden 38.93 -89.84|62201 East St. Louis 38.64 -90.14|62203 East St. Louis 38.6 -90.075|62204 East St. Louis 38.63 -90.1|62205 East St. Louis 38.61 -90.12|62206 Cahokia 38.565 -90.17|62207 East St. Louis 38.59 -90.13|62208 Fairview Heights 38.595 -90.0|62220 Belleville 38.475 -89.99|62221 Belleville 38.54 -89.93|62223 Swansea 38.54 -90.05|62225 Scott AFB 38.545 -89.85|62226 Belleville 38.535 -90.0|62232 Caseyville 38.635 -90.025|62234 Collinsville 38.685 -89.98|62236 Columbia, IL 38.435 -90.205|62239 Dupo 38.515 -90.19|62240 East Carondelet 38.54 -90.23|62243 Freeburg 38.425 -89.91|62248 Hecker 38.305 -89.995|62249 Highland 38.745 -89.675|62254 Lebanon 38.605 -89.82|62258 Mascoutah 38.49 -89.8|62260 Millstadt 38.46 -90.095|62269 O'Fallon, IL 38.6 -89.91|62281 St. Jacob 38.715 -89.77|62285 Smithton 38.405 -89.995|62294 Troy, IL 38.73 -89.885|62298 Waterloo 38.335 -90.15".split("|").forEach(r=>{const a=r.split(" "),z=a.shift(),ln=+a.pop(),la=+a.pop();ZIP[z]=[a.join(" "),la,ln]});
+const AREAS=["City","County","St. Charles Co.","Metro East","Jefferson Co.","Franklin Co.","Greater STL","Mobile"];
+const ICO={x:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',m:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',t:'<path d="M2 7h11v9H2zM13 10h4l3 3v3h-7"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',k:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',l:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'};
+const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const KINDS={all:"All",truck:"Trucks",fam:"Family-owned",sweet:"Sweets",drink:"Drinks",nw:"New"},TABS={x:"Explore",m:"Map",t:"Trucks",k:"Track",l:"My list"};
+const CU=[...new Set(D.map(d=>d.c))].sort();
+// world food groups, matched from each place's cuisine
+const NATS=[["Mexican",d=>/mexican|neveria/i.test(d.c)||d.c=="Tacos"||/taqueria/i.test(d.n)],["Italian",d=>/italian|^pizza|pizza &|wood-fired pizza|pasta|sicilian|calzone/i.test(d.c)],["Chinese",d=>/chinese|dim sum|szechuan|hot pot|dumpling/i.test(d.c)],["Japanese",d=>/japanese|sushi|ramen/i.test(d.c)],["Korean",d=>/korean|kalbi/i.test(d.c)],["Vietnamese",d=>/vietnamese/i.test(d.c)],["Thai",d=>/thai/i.test(d.c)],["Filipino",d=>/filipino/i.test(d.c)],["South Asian & Afghan",d=>/indian|nepal|pakistani|afghan/i.test(d.c)],["Middle Eastern & Mediterranean",d=>/lebanese|syrian|turkish|mediterranean|gyro|greek/i.test(d.c)],["Balkan",d=>/balkan/i.test(d.c)],["German",d=>/german/i.test(d.c)],["French",d=>/french|crepe/i.test(d.c)],["Cuban & Latin American",d=>/cuban|chilean|colombian/i.test(d.c)],["West African",d=>/african/i.test(d.c)],["Hawaiian",d=>/hawaiian|poke/i.test(d.c)],["Cajun & Creole",d=>/cajun|creole/i.test(d.c)],["Pan-Asian & fusion",d=>/asian/i.test(d.c)],["Czech",d=>/kolach/i.test(d.c)]];
+D.forEach(d=>{d.nt=NATS.filter(x=>x[1](d)).map(x=>x[0]);if(!d.nt.length&&/american|bbq|burger|diner|steak|comfort|southern|soul|hot dog|wings|chicken|deli|sandwich|brewpub|tavern|pub|bar & grill|turkey|breakfast|brunch|drive|seafood|family restaurant|fine dining/i.test(d.c))d.nt=["American"]});
+const NATN=[...NATS.map(x=>x[0]),"American"].map(n=>[n,D.filter(d=>d.nt.includes(n)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+const pad=n=>String(n).padStart(2,"0"),now=new Date(),TODAY=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+const UP=STOPS.map((s,i)=>({i,n:s[0],dt:s[1],pl:s[2],ad:s[3],tm:s[4],la:s[5],ln:s[6]})).filter(s=>s.dt>=TODAY);
+function fmt(ds){const p=ds.split("-").map(Number),d=new Date(p[0],p[1]-1,p[2]);return DAYS[d.getDay()]+", "+MON[p[1]-1]+" "+p[2]+(ds==TODAY?" (today)":"")}
+let S={v:"x",smax:0,smsg:"",kind:"all",cu:"all",nat:"all",ar:"all",pick:null,sel:null,from:0,sort:"az",lp:1,ls:1},L={save:[],been:[]};
+try{L=JSON.parse(localStorage.getItem("stlbites"))||L}catch(e){}
+let T=[];try{T=JSON.parse(localStorage.getItem("stltrack"))||[]}catch(e){}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const gq=(n,x)=>"https://www.google.com/search?q="+encodeURIComponent(n+" "+x);
+let MP="";try{MP=localStorage.getItem("stlmaps")||""}catch(e){}
+const murl=(q,app,go)=>{const e=encodeURIComponent(q);return app=="apple"?(go?"https://maps.apple.com/?daddr="+e:"https://maps.apple.com/?q="+e):(go?"https://www.google.com/maps/dir/?api=1&destination="+e:"https://www.google.com/maps/search/?api=1&query="+e)};
+const dir=q=>murl(q,MP||"google",1);
+const dq=q=>`href="${esc(dir(q))}" data-dq="${esc(q)}"`;
+const gm=n=>murl(n+" St. Louis",MP||"google",0);
+function setMP(v){MP=v;try{v?localStorage.setItem("stlmaps",v):localStorage.removeItem("stlmaps")}catch(e){}R()}
+function mapSheet(q){const m=$("#msheet");$("#mapple").href=murl(q,"apple",1);$("#mgoogle").href=murl(q,"google",1);$("#mrem").checked=false;m.hidden=false;$("#mapple").focus()}
+function pickMP(v){if($("#mrem").checked)setTimeout(()=>setMP(v),50);$("#msheet").hidden=true}
+const dbt=(q,c)=>MP?`<a class="${c}" href="${esc(dir(q))}" target="_blank" rel="noopener">Directions</a>`:`<button type="button" class="${c} dbtn" data-dq="${esc(q)}" onclick="mapSheet(this.dataset.dq)">Directions</button>`;
+document.addEventListener("keydown",e=>{if(e.key=="Escape"){const m=$("#msheet");if(m&&!m.hidden)m.hidden=true}});
+// map projection, in miles from downtown St. Louis
+const O={la:38.627,ln:-90.199},KX=53.9,KY=69,pr=(la,ln)=>[(ln-O.ln)*KX,-(la-O.la)*KY];
+const VIEWS={city:{x:-4.5,y:-0.4,w:22},wide:{x:-4,y:0,w:132}};
+let V=Object.assign({},VIEWS.city);
+let HOME=null;try{const z=localStorage.getItem("stlzip");if(z&&ZIP[z])HOME={z,n:ZIP[z][0],la:ZIP[z][1],ln:ZIP[z][2]}}catch(e){}
+let ZMSG="";
+function mi(d){if(d.la==null)return null;const f=HOME||{la:38.627,ln:-90.199},a=pr(d.la,d.ln),b=pr(f.la,f.ln);return Math.hypot(a[0]-b[0],a[1]-b[1])}
+function zipBar(){return `<form class="zip" onsubmit="event.preventDefault();setZip(document.getElementById('zipin').value)"><input id="zipin" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="Your ZIP code" aria-label="Your ZIP code" value="${HOME&&!HOME.gps?HOME.z:""}"><button class="act go" type="submit">Find nearest</button>${navigator.geolocation?`<button class="act" type="button" onclick="useGPS()">Use my location</button>`:""}${HOME?`<button class="act" type="button" onclick="clearZip()">Clear</button>`:""}</form><p class="legend" id="zmsg">${ZMSG||(HOME?(HOME.gps?"Showing distances from your location.":`Showing distances from ${HOME.z} (${esc(HOME.n)}).`):"Enter a ZIP to see the places closest to you.")}</p>`}
+function setZip(z){z=(z||"").trim();if(!/^\d{5}$/.test(z)){ZMSG="Enter a 5-digit ZIP code.";R();return}
+const r=ZIP[z];if(!r){ZMSG="That ZIP isn’t in this St. Louis-area list yet. Try a nearby one.";R();return}
+HOME={z,n:r[0],la:r[1],ln:r[2]};ZMSG="";S.sort="near";try{localStorage.setItem("stlzip",z)}catch(e){}
+if(S.v=="m"){R();const p=pr(HOME.la,HOME.ln);flyTo({x:p[0],y:p[1],w:10},650)}else R()}
+function useGPS(){ZMSG="Finding you…";R();navigator.geolocation.getCurrentPosition(p=>{HOME={z:"",n:"Your location",la:p.coords.latitude,ln:p.coords.longitude,gps:1};ZMSG="";S.sort="near";if(S.v=="m"){R();const q=pr(HOME.la,HOME.ln);flyTo({x:q[0],y:q[1],w:6},650)}else R()},e=>{ZMSG=e.code==1?"Location is turned off for this site. Allow it in your browser settings, or enter a ZIP.":"Couldn’t find your location. Try again or enter a ZIP.";R()},{enableHighAccuracy:false,timeout:12000,maximumAge:300000})}
+function clearZip(){HOME=null;ZMSG="";S.sort="az";try{localStorage.removeItem("stlzip")}catch(e){}R()}
+function expL(){const t=$("#lcode");t.hidden=false;$("#lload").hidden=true;t.value=btoa(unescape(encodeURIComponent(JSON.stringify({v:1,L:{save:L.save.map(i=>D.find(d=>d.id==i)?.n).filter(Boolean),been:L.been.map(i=>D.find(d=>d.id==i)?.n).filter(Boolean)},T}))));t.select();try{navigator.clipboard.writeText(t.value).then(()=>{$("#lmsg").textContent="Copied. Paste it into Load a list code in the other copy."},()=>{$("#lmsg").textContent="Copy this code, then paste it into Load a list code in the other copy."})}catch(e){$("#lmsg").textContent="Copy this code, then paste it into Load a list code in the other copy."}}
+function impL(){try{const o=JSON.parse(decodeURIComponent(escape(atob($("#lcode").value.trim()))));const id=n=>(D.find(d=>d.n==n)||{}).id;
+o.L.save.map(id).forEach(i=>{if(i&&!L.save.includes(i))L.save.push(i)});o.L.been.map(id).forEach(i=>{if(i&&!L.been.includes(i))L.been.push(i)});(o.T||[]).forEach(t=>{if(t&&t.n&&!T.some(x=>x.n.toLowerCase()==String(t.n).toLowerCase()))T.push({n:String(t.n),w:String(t.w||""),log:Array.isArray(t.log)?t.log:[]})});keep();tkeep();R();const m=$("#lmsg");if(m)m.textContent="Your list is loaded."}catch(e){$("#lmsg").textContent="That code didn’t work. Copy the whole code and try again."}}
+function keep(){try{localStorage.setItem("stlbites",JSON.stringify(L))}catch(e){}}
+function tkeep(){try{localStorage.setItem("stltrack",JSON.stringify(T))}catch(e){}}
+function addT(n,w){n=(n||"").trim();w=(w||"").trim();if(!n||T.some(t=>t.n.toLowerCase()==n.toLowerCase()))return;if(w&&w.toLowerCase().indexOf("http")!=0)w="https://"+w;T.push({n:n,w:w,log:[]});tkeep();R()}
+function trk(id){const d=D.find(x=>x.id==id);addT(d.n,d.ff?"https://streetfoodfinder.com/"+d.ff:(d.w||""))}
+function logT(i){const p=$("#lp"+i).value.trim();if(!p)return;T[i].log.unshift([p,new Date().toLocaleDateString()]);tkeep();R()}
+function delT(i){T.splice(i,1);tkeep();R()}
+function tsr(){const q=$("#tq").value.trim(),r=$("#tres");if(!q){r.innerHTML="";return}
+const m=D.filter(d=>(d.n+" "+d.c).toLowerCase().includes(q.toLowerCase()));
+r.innerHTML=`<p style="margin:10px 0 0"><a class="lk" href="${gq(q,"St. Louis food truck")}" target="_blank" rel="noopener">Search the web</a><a class="lk" href="${gm(q)}" target="_blank" rel="noopener">Find on Maps</a></p>`+(m.length?`<p class="sub" style="margin-top:8px">Already listed:</p>`+m.map(d=>`<button class="chip" onclick="trk(${d.id})">Track ${esc(d.n)}</button> `).join(""):"")}
+function trackView(){
+const list=T.length?T.map((t,i)=>`<article class="card"><div class="top"><h2>${esc(t.n)}</h2><button class="chip" onclick="delT(${i})">Remove</button></div>${t.log.length?`<div class="live"><b>Last seen:</b> ${esc(t.log[0][0])}<br><small>${esc(t.log[0][1])}</small></div>`:'<p class="sub">No sightings logged yet.</p>'}<div>${t.w?`<a class="lk" href="${esc(t.w)}" target="_blank" rel="noopener">Their page</a>`:""}<a class="lk" href="${gq(t.n,"St. Louis latest")}" target="_blank" rel="noopener">Find latest posts</a><a class="lk" href="${gm(t.n)}" target="_blank" rel="noopener">Maps</a></div><div class="row"><input id="lp${i}" placeholder="Where did you spot it?"><button class="act" style="flex:none" onclick="logT(${i})">Log it</button></div>${t.log.length>1?`<details><summary>History (${t.log.length})</summary>${t.log.map(l=>`<div>${esc(l[1])}: ${esc(l[0])}</div>`).join("")}</details>`:""}</article>`).join(""):'<p class="empty">Nothing tracked yet. Add a truck or restaurant above, or tap Track on any card.</p>';
+return `<div class="card"><h2>Track a truck or restaurant</h2><p class="sub">Type any name, even one that is not in the list. Search for it, add it, then log where you spot it.</p><input id="tq" placeholder="Name of a truck or restaurant" oninput="tsr()"><input id="tw" placeholder="Website or social link (optional)"><div class="row"><button class="act" onclick="addT($('#tq').value,$('#tw').value)">Add to tracker</button></div><div id="tres"></div></div>`+list}
+function ok(d){const k=S.kind;return(k=="all"||(k=="truck"&&d.k=="truck")||(k=="fam"&&d.f)||(k=="sweet"&&d.s=="sweet")||(k=="drink"&&d.s=="drink")||(k=="nw"&&d.nw))&&(S.cu=="all"||d.c==S.cu)&&(S.nat=="all"||d.nt.includes(S.nat))&&(S.ar=="all"||d.a==S.ar)}
+function tg(a,id){const i=L[a].indexOf(id);i<0?L[a].push(id):L[a].splice(i,1);keep();R()}
+function sur(){let a=D.filter(ok);if(S.smax)a=a.filter(d=>{const m=mi(d);return m!=null&&m<=S.smax});if(a.length>1)a=a.filter(d=>d.id!=S.pick);
+S.v="x";if(!a.length){S.pick=null;S.smsg=`Nothing matches${S.smax?" within "+S.smax+" miles":""}. Try a bigger distance or fewer filters.`;R();return}
+S.smsg="";S.pick=a[Math.floor(Math.random()*a.length)].id;R();const e=$("#surp");if(e)e.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
+function showOnMap(id){const d=D.find(x=>x.id==id);if(!d||d.la==null)return;S.v="m";S.sel={t:"p",id};const p=pr(d.la,d.ln);V={x:p[0],y:p[1],w:4};R();scrollTo(0,0)}
+const ICS={save:'<path class="fl" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',been:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',track:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>'};
+const kindOf=u=>/facebook\.com/.test(u)?"Facebook":/instagram\.com/.test(u)?"Instagram":/stlfta\.com|bestfoodtrucks|cityfoundrystl/.test(u)?"Profile":"Website";
+const bt=(u,t,c)=>`<a class="btn${c?" "+c:""}" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
+function lk(d){const a=[];if(d.mu)a.push(bt(d.mu,"Menu","pri"));if(d.w)a.push(bt(d.w,kindOf(d.w)));if(d.fb)a.push(bt(d.fb,"Facebook"));if(d.ig)a.push(bt(d.ig,"Instagram"));
+if(d.ff)a.push(bt("https://streetfoodfinder.com/"+d.ff,"Live schedule"));if(d.ord)a.push(bt(d.ord,"Order online"));
+if(d.pf&&!d.ff)a.push(bt(d.pf,"Profile"));
+if(d.k=="shop"&&(d.la!=null||/\d/.test(d.h)))a.push(`${dbt(d.n+" "+d.h,"btn")}`);
+const site=d.w&&kindOf(d.w)=="Website";
+if(!d.fb)a.push(bt("https://www.facebook.com/search/top/?q="+encodeURIComponent(d.n+" St. Louis"),"Find on Facebook","ghost"));
+if(d.k=="truck"&&!site&&!d.fb)a.push(bt(gq(d.n,"St. Louis food truck"),"Find website","ghost"));
+return `<div class="acts">${a.join("")}</div>`}
+function card(d){
+const hl=S.pick==d.id?" hl":"",sv=L.save.includes(d.id),bn=L.been.includes(d.id),tr=T.some(t=>t.n==d.n),m=mi(d);
+const pri=d.m.filter(i=>i[1]!=null),known=d.m.filter(i=>i[1]==null).map(i=>i[0]);
+const menu=pri.length?`<ul class="menu">${pri.map(i=>`<li><span>${esc(i[0])}</span><i></i><b>$${i[1].toFixed(2)}</b></li>`).join("")}</ul>`:known.length?`<p class="known"><b>Known for</b> ${known.map(esc).join(", ")}</p>`:"";
+const st=d.k=="truck"?UP.filter(x=>x.n==d.n):[];
+const next=st.length?`<p class="next"><b>Next stop</b> ${fmt(st[0].dt)}, ${esc(st[0].tm)} · ${esc(st[0].pl)}${st.length>1?` <span>+${st.length-1} more</span>`:""}</p>`:"";
+const tags=[d.k=="truck"?"Food truck":"",d.f?"Family-owned":"",d.nw?"New":""].filter(Boolean);
+const tb=(k,on,lbl,onl,fn)=>`<button class="tg" aria-pressed="${on}" onclick="${fn}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICS[k]}</svg>${on?onl:lbl}</button>`;
+return `<article class="card${hl}" id="c${d.id}"><div class="ct"><h2>${esc(d.n)}</h2>${m!=null?`<span class="mi">${m.toFixed(m<10?1:0)} mi</span>`:""}</div><p class="meta">${esc(d.c)} · ${esc(d.h)}</p>${tags.length?`<div class="tags">${tags.map(t=>`<span class="tag${t=="Family-owned"?" f":t=="New"?" n":""}">${t}</span>`).join("")}</div>`:""}${d.t?`<p class="nt">${esc(d.t)}</p>`:""}${menu}${next}${lk(d)}<div class="mine">${tb("save",sv,"Save","Saved",`tg('save',${d.id})`)}${tb("been",bn,"Been here","Been here",`tg('been',${d.id})`)}${tb("track",tr,"Track","Tracking",`trk(${d.id})`)}</div></article>`}
+function filters(){
+const on=(S.nat!="all")+(S.ar!="all")+(S.cu!="all");
+return `<div class="chips">${Object.keys(KINDS).map(k=>`<button class="chip" aria-pressed="${S.kind==k}" onclick="S.kind='${k}';S.pick=null;R()">${KINDS[k]}</button>`).join("")}</div><details class="flt more"${on?" open":""}><summary>More filters${on?` · ${on} on`:""}</summary><p class="fl">World food</p><div class="chips">${[["all",D.length],...NATN].map(n=>`<button class="chip" aria-pressed="${S.nat==n[0]}" onclick="S.nat=this.dataset.n;S.pick=null;R()" data-n="${n[0]}">${n[0]=="all"?"Any":n[0]} <small style="opacity:.7">${n[1]}</small></button>`).join("")}</div><p class="fl">Area</p><div class="chips">${["all",...AREAS].map(c=>`<button class="chip" aria-pressed="${S.ar==c}" onclick="S.ar='${c}';S.pick=null;R()">${c=="all"?"Any":c}</button>`).join("")}</div><p class="fl">Cuisine</p><div class="sels"><select id="cusel" aria-label="Cuisine" onchange="S.cu=this.value;S.pick=null;R()"><option value="all">Any cuisine</option>${CU.map(c=>`<option value="${esc(c)}"${S.cu==c?" selected":""}>${esc(c)}</option>`).join("")}</select></div>${on?`<div class="chips"><button class="chip" onclick="S.nat='all';S.ar='all';S.cu='all';R()">Clear these filters</button></div>`:""}</details>`}
+function list(a,msg){return a.length?a.map(card).join(""):`<p class="empty">${msg}</p>`}
+// ---- map ----
+const GEO={
+riv:[["Mississippi River",.35,1,[[39.15,-90.70],[39.02,-90.55],[38.97,-90.45],[38.955,-90.37],[38.93,-90.30],[38.89,-90.20],[38.875,-90.15],[38.83,-90.12],[38.80,-90.12],[38.76,-90.17],[38.71,-90.18],[38.66,-90.18],[38.627,-90.183],[38.59,-90.20],[38.55,-90.24],[38.51,-90.27],[38.46,-90.30],[38.40,-90.34],[38.33,-90.37],[38.27,-90.38],[38.22,-90.37],[38.15,-90.29],[38.08,-90.20],[37.98,-90.05]]],
+["Missouri River",.25,-1,[[38.815,-90.12],[38.83,-90.20],[38.845,-90.28],[38.83,-90.36],[38.80,-90.43],[38.78,-90.475],[38.74,-90.53],[38.70,-90.58],[38.66,-90.66],[38.64,-90.74],[38.60,-90.82],[38.565,-90.88],[38.56,-90.95],[38.565,-91.01],[38.58,-91.10],[38.61,-91.22]]],
+["Illinois River",.25,-1,[[38.97,-90.44],[39.05,-90.50],[39.15,-90.57],[39.30,-90.60]]],
+["Meramec River",.12,-1,[[38.395,-90.34],[38.43,-90.39],[38.48,-90.41],[38.51,-90.44],[38.545,-90.48],[38.54,-90.55],[38.51,-90.62],[38.48,-90.70],[38.47,-90.76],[38.40,-90.85],[38.30,-90.95],[38.21,-91.10]]]],
+rlab:[["Mississippi River",38.70,-90.145],["Missouri River",38.615,-90.77],["Meramec River",38.465,-90.67],["Illinois River",39.08,-90.49]],
+road:[["70",[[38.82,-90.95],[38.81,-90.85],[38.795,-90.70],[38.79,-90.58],[38.785,-90.50],[38.775,-90.45],[38.745,-90.37],[38.72,-90.30],[38.69,-90.24],[38.65,-90.20],[38.63,-90.185],[38.64,-90.15],[38.66,-90.08],[38.70,-90.00],[38.73,-89.90],[38.74,-89.75],[38.75,-89.60]],[[38.792,-90.64],[38.72,-89.95]]],
+["55",[[38.62,-90.19],[38.59,-90.22],[38.56,-90.27],[38.52,-90.30],[38.46,-90.36],[38.40,-90.38],[38.33,-90.40],[38.25,-90.40],[38.20,-90.41],[38.10,-90.37],[37.98,-90.25]],[[38.43,-90.37]]],
+["55",[[38.73,-89.90],[38.80,-89.90],[38.95,-89.85],[39.10,-89.80]],[[38.88,-89.875]]],
+["64",[[38.75,-90.77],[38.70,-90.67],[38.665,-90.58],[38.655,-90.53],[38.638,-90.45],[38.63,-90.37],[38.632,-90.33],[38.635,-90.29],[38.632,-90.24],[38.627,-90.19],[38.62,-90.17],[38.60,-90.08],[38.58,-90.00],[38.57,-89.90],[38.56,-89.75]],[[38.634,-90.41],[38.585,-90.02]]],
+["44",[[38.618,-90.20],[38.61,-90.25],[38.60,-90.30],[38.575,-90.38],[38.55,-90.44],[38.53,-90.50],[38.50,-90.62],[38.48,-90.70],[38.43,-90.84],[38.35,-91.00],[38.25,-91.15]],[[38.53,-90.50]]],
+["270",[[38.76,-90.17],[38.78,-90.24],[38.79,-90.30],[38.77,-90.38],[38.74,-90.43],[38.70,-90.45],[38.65,-90.45],[38.60,-90.44],[38.555,-90.42],[38.525,-90.38],[38.51,-90.32]],[[38.70,-90.45],[38.78,-90.27]]],
+["255",[[38.51,-90.32],[38.50,-90.28],[38.51,-90.24],[38.55,-90.15],[38.60,-90.12],[38.66,-90.08],[38.72,-90.08],[38.76,-90.10],[38.76,-90.17]],[[38.62,-90.11],[38.50,-90.29]]],
+["170",[[38.632,-90.345],[38.66,-90.345],[38.69,-90.346],[38.72,-90.35],[38.745,-90.355],[38.775,-90.355]],[[38.69,-90.346]]]],
+park:[["Forest Park",[[38.648,-90.305],[38.648,-90.268],[38.634,-90.266],[38.632,-90.29],[38.635,-90.305]]],["Tower Grove Park",[[38.609,-90.268],[38.609,-90.252],[38.605,-90.252],[38.605,-90.268]]],["Carondelet Park",[[38.567,-90.265],[38.567,-90.255],[38.561,-90.255],[38.561,-90.265]]],["Jefferson Barracks",[[38.51,-90.285],[38.51,-90.27],[38.495,-90.27],[38.495,-90.285]]]],
+lake:[[38.712,-90.488,.6,.3],[38.70,-90.075,1.4,.5]],
+hood:[["Soulard",38.607,-90.205],["The Hill",38.616,-90.278],["Central West End",38.643,-90.263],["Tower Grove",38.600,-90.255],["Cherokee St",38.594,-90.226],["Delmar Loop",38.656,-90.303],["Carondelet",38.555,-90.262],["Lafayette Sq",38.616,-90.214],["Maplewood",38.613,-90.324],["Brentwood",38.617,-90.349],["Affton",38.551,-90.333],["Old North",38.648,-90.199],["Benton Park",38.601,-90.217],["Botanical Hts",38.622,-90.238]]};
+const MAJOR=new Set(["Downtown St. Louis","Clayton","Kirkwood","Florissant","Chesterfield","St. Charles","Wentzville","Alton","Edwardsville","Belleville","Festus","Hillsboro","Washington","Union","Grafton"]);
+function pth(pts,z){const p=pts.map(q=>pr(q[0],q[1])),f=v=>v.toFixed(3);let o="M"+f(p[0][0])+" "+f(p[0][1]);for(let i=1;i<p.length-1;i++)o+=" Q"+f(p[i][0])+" "+f(p[i][1])+" "+f((p[i][0]+p[i+1][0])/2)+" "+f((p[i][1]+p[i+1][1])/2);const l=p[p.length-1];return o+" L"+f(l[0])+" "+f(l[1])+(z?"Z":"")}
+// state and US routes, city streets, built-up areas and more parks
+const LOC=[["Lindbergh / US 61-67",[[38.79,-90.33],[38.75,-90.36],[38.70,-90.40],[38.65,-90.405],[38.60,-90.41],[38.55,-90.40],[38.52,-90.38],[38.47,-90.375],[38.44,-90.375],[38.385,-90.38],[38.33,-90.39],[38.27,-90.395],[38.22,-90.40]],[38.46,-90.37]],
+["Gravois / MO 30",[[38.612,-90.21],[38.595,-90.235],[38.58,-90.26],[38.56,-90.285],[38.54,-90.32],[38.52,-90.36],[38.505,-90.42],[38.49,-90.48],[38.465,-90.53],[38.42,-90.57],[38.38,-90.63]],[38.53,-90.345]],
+["Manchester / MO 100",[[38.627,-90.25],[38.615,-90.30],[38.613,-90.32],[38.605,-90.36],[38.595,-90.42],[38.595,-90.48],[38.595,-90.55],[38.58,-90.65],[38.55,-90.75]],[38.597,-90.51]],
+["Olive / MO 340",[[38.645,-90.24],[38.66,-90.29],[38.672,-90.32],[38.675,-90.35],[38.679,-90.41],[38.678,-90.45],[38.67,-90.52]],[38.678,-90.43]],
+["Tesson Ferry / MO 21",[[38.56,-90.31],[38.51,-90.36],[38.47,-90.41],[38.43,-90.46],[38.40,-90.50],[38.33,-90.54],[38.26,-90.57],[38.20,-90.565],[38.14,-90.56]],[38.36,-90.525]],
+["MO 141",[[38.43,-90.37],[38.47,-90.42],[38.51,-90.45],[38.55,-90.49],[38.60,-90.50],[38.66,-90.52],[38.70,-90.48],[38.73,-90.46]],[38.62,-90.505]],
+["Big Bend",[[38.59,-90.31],[38.59,-90.36],[38.58,-90.41],[38.55,-90.45]],[38.588,-90.38]],
+["IL 3",[[38.62,-90.16],[38.56,-90.18],[38.50,-90.19],[38.44,-90.20],[38.34,-90.15]],[38.47,-90.198]],
+["IL 159",[[38.69,-89.98],[38.60,-89.99],[38.52,-89.985],[38.44,-89.98]],[38.57,-89.99]]];
+const STR=[["Kingshighway",[[38.57,-90.28],[38.60,-90.27],[38.63,-90.265],[38.66,-90.26],[38.69,-90.25]]],["Grand",[[38.57,-90.24],[38.60,-90.243],[38.635,-90.233],[38.66,-90.225],[38.69,-90.215]]],["Jefferson",[[38.58,-90.225],[38.61,-90.22],[38.64,-90.215],[38.66,-90.21]]],["Broadway",[[38.53,-90.27],[38.57,-90.235],[38.60,-90.205],[38.627,-90.188],[38.66,-90.192],[38.70,-90.20]]],["Delmar",[[38.632,-90.20],[38.645,-90.24],[38.656,-90.28],[38.6555,-90.31],[38.66,-90.35]]],["Lindell",[[38.637,-90.23],[38.641,-90.255],[38.646,-90.27],[38.648,-90.30]]],["Chippewa",[[38.588,-90.225],[38.59,-90.26],[38.59,-90.295],[38.59,-90.31]]],["Arsenal",[[38.603,-90.22],[38.604,-90.26],[38.605,-90.29]]],["Chouteau",[[38.624,-90.20],[38.627,-90.24],[38.628,-90.27]]],["Hampton",[[38.56,-90.297],[38.59,-90.293],[38.625,-90.29]]],["Watson",[[38.585,-90.30],[38.57,-90.34],[38.55,-90.38],[38.535,-90.42]]],["Natural Bridge",[[38.66,-90.21],[38.68,-90.26],[38.70,-90.30]]]];
+const URB=[[[38.80,-90.40],[38.80,-90.20],[38.70,-90.16],[38.60,-90.17],[38.50,-90.25],[38.45,-90.32],[38.40,-90.38],[38.45,-90.45],[38.52,-90.52],[38.58,-90.58],[38.66,-90.60],[38.74,-90.52]],
+[[38.88,-90.20],[38.90,-90.05],[38.78,-89.93],[38.62,-89.88],[38.48,-89.95],[38.50,-90.12],[38.62,-90.15],[38.75,-90.12]],
+[[38.83,-90.48],[38.83,-90.82],[38.76,-90.82],[38.74,-90.55],[38.78,-90.47]],
+[[38.25,-90.37],[38.25,-90.42],[38.20,-90.42],[38.20,-90.36]],[[38.575,-90.99],[38.575,-91.05],[38.54,-91.05],[38.54,-90.99]]];
+GEO.park.push(["Queeny Park",[[38.622,-90.497],[38.622,-90.482],[38.610,-90.482],[38.610,-90.497]]],["Castlewood State Park",[[38.556,-90.555],[38.556,-90.525],[38.538,-90.525],[38.538,-90.555]]],["Lone Elk Park",[[38.535,-90.545],[38.535,-90.525],[38.522,-90.525],[38.522,-90.545]]],["Creve Coeur Park",[[38.722,-90.50],[38.722,-90.478],[38.702,-90.478],[38.702,-90.50]]],["Mastodon State Site",[[38.392,-90.41],[38.392,-90.395],[38.380,-90.395],[38.380,-90.41]]],["Cliff Cave Park",[[38.462,-90.30],[38.462,-90.286],[38.450,-90.286],[38.450,-90.30]]],["Sioux Passage Park",[[38.826,-90.25],[38.826,-90.232],[38.814,-90.232],[38.814,-90.25]]],["Rockwood Reservation",[[38.575,-90.655],[38.575,-90.625],[38.555,-90.625],[38.555,-90.655]]],["Busch Conservation Area",[[38.72,-90.78],[38.72,-90.70],[38.68,-90.70],[38.68,-90.78]]]);
+GEO.lake.push([38.795,-90.78,1.1,.45]);
+const RP=GEO.riv.map(r=>pth(r[3])),DP=GEO.road.map(r=>pth(r[1])),PP=GEO.park.map(r=>pth(r[1],1)),LP=LOC.map(r=>pth(r[1])),SP=STR.map(r=>pth(r[1])),UP2=URB.map(r=>pth(r,1));
+const RM=matchMedia("(prefers-reduced-motion: reduce)");
+function mapView(){
+return zipBar()+`<div class="chips"><button class="chip" aria-pressed="${!!S.lp}" onclick="S.lp=S.lp?0:1;drawMap();this.setAttribute('aria-pressed',!!S.lp)">Places</button><button class="chip" aria-pressed="${!!S.ls}" onclick="S.ls=S.ls?0:1;drawMap();this.setAttribute('aria-pressed',!!S.ls)">Truck stops this week (${UP.length})</button><button class="chip" onclick="go('city')">City</button><button class="chip" onclick="go('wide')">60 miles</button></div>
+${GL?`<div class="mapc" id="mlslot"></div>`:`<div class="mapc"><svg id="mp" role="img" aria-label="Map of food places and truck stops around St. Louis"></svg><div class="mbt"><button aria-label="Zoom in" onclick="zm(1/1.8)">+</button><button aria-label="Zoom out" onclick="zm(1.8)">−</button></div></div>`}
+<div class="key"><span><i class="dot" style="background:var(--dot)"></i>Restaurant</span><span><i class="dot" style="background:var(--sw)"></i>Sweets & drinks</span><span><i class="dot sq" style="background:var(--acc)"></i>Truck stop this week</span>${HOME?`<span><i class="dot" style="background:#2A7DE1"></i>Your ZIP</span>`:""}</div>
+<p class="legend">${GL?"Drag to move, pinch or use + and − to zoom. Tap a dot to see the place; zoom in to see names. Pins are close to each place but may be off by a block or two.":"Drag to move, pinch or use + and − to zoom. Tap a dot to see the place. Where spots crowd together, dots spread out a little so each one can be tapped. Rivers, highways and main roads are drawn from their real routes but simplified; places and ZIPs are approximate."}</p><div class="card near" id="near"></div>${filters()}<div id="mdet"></div>`}
+let BW=0,rb=0,raf=0,MKS=[];
+const GL=(()=>{try{const c=document.createElement("canvas");return !!(window.maplibregl&&(c.getContext("webgl2")||c.getContext("webgl")))}catch(e){return false}})();
+let ML=null,MLD=null,VL="",MLfb=0;
+const unpr=(x,y)=>[x/KX+O.ln,O.la-y/KY];
+const mW=()=>(MLD&&MLD.clientWidth)||360;
+const w2z=(w,lat)=>Math.min(18,Math.max(5,Math.log2(156543.03*Math.cos(lat*Math.PI/180)*mW()/(w*1609.34))));
+const z2w=(z,lat)=>156543.03*Math.cos(lat*Math.PI/180)*mW()/(Math.pow(2,z)*1609.34);
+const onML=()=>!!(ML&&$("#mlslot"));
+function mlMount(){const slot=$("#mlslot");if(!slot)return;
+if(!MLD){MLD=document.createElement("div");MLD.id="ml";slot.appendChild(MLD);const c=unpr(V.x,V.y);
+ML=new maplibregl.Map({container:MLD,style:"https://tiles.openfreemap.org/styles/dark",center:c,zoom:w2z(V.w,c[1]),attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false});
+ML.touchZoomRotate.disableRotation();ML.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
+const fb=()=>{if(!MLfb){MLfb=1;ML.setStyle("https://tiles.openfreemap.org/styles/liberty")}};
+const tm=setTimeout(()=>{if(!ML.isStyleLoaded())fb()},8000);
+ML.on("error",e=>{if(!ML.isStyleLoaded()&&!ML.getSource("places"))fb()});
+ML.on("style.load",()=>{clearTimeout(tm);mlLayers()});
+ML.on("moveend",()=>{const c=ML.getCenter(),p=pr(c.lat,c.lng);V={x:p[0],y:p[1],w:z2w(ML.getZoom(),c.lat)};VL=JSON.stringify(V);nearList()});
+ML.on("click",e=>{const b=[[e.point.x-14,e.point.y-14],[e.point.x+14,e.point.y+14]];const L2=["places-c","stops-c"].filter(l=>ML.getLayer(l));if(!L2.length)return;
+const seen=new Set(),f=ML.queryRenderedFeatures(b,{layers:L2}).map(x=>x.layer.id=="places-c"?{t:"p",id:x.properties.id}:{t:"s",i:x.properties.i}).filter(q=>{const k=q.t+(q.id??q.i);if(seen.has(k))return false;seen.add(k);return true});
+if(!f.length)return;S.sel=f.length>1&&ML.getZoom()<17?{t:"m",l:f.slice(0,12)}:f[0];mlSync();detail();const m=$("#mdet");if(m)m.scrollIntoView({block:"nearest",behavior:RM.matches?"auto":"smooth"})});
+["places-c","stops-c"].forEach(l=>{ML.on("mouseenter",l,()=>ML.getCanvas().style.cursor="pointer");ML.on("mouseleave",l,()=>ML.getCanvas().style.cursor="")});
+VL=JSON.stringify(V)}
+else{slot.appendChild(MLD);ML.resize();if(JSON.stringify(V)!==VL){const c=unpr(V.x,V.y);ML.jumpTo({center:c,zoom:w2z(V.w,c[1])});VL=JSON.stringify(V)}}}
+const FC=f=>({type:"FeatureCollection",features:f});
+const PT=(ln,la,pp)=>({type:"Feature",geometry:{type:"Point",coordinates:[ln,la]},properties:pp});
+function mlLayers(){const e=FC([]);["places","stops","sel","home"].forEach(n=>{if(!ML.getSource(n))ML.addSource(n,{type:"geojson",data:e})});
+const add=l=>{if(!ML.getLayer(l.id))ML.addLayer(l)};
+add({id:"home-c",type:"circle",source:"home",paint:{"circle-radius":9,"circle-color":"#2A7DE1","circle-stroke-color":"#fff","circle-stroke-width":3}});
+add({id:"places-c",type:"circle",source:"places",paint:{"circle-radius":["interpolate",["linear"],["zoom"],8,3.5,12,5.5,15,8],"circle-color":["case",["==",["get","s"],1],"#FF8AD8","#5CC8FF"],"circle-stroke-color":"#121417","circle-stroke-width":1.5}});
+add({id:"stops-c",type:"circle",source:"stops",paint:{"circle-radius":["interpolate",["linear"],["zoom"],8,5,13,8],"circle-color":"#FF4B4B","circle-stroke-color":"#fff","circle-stroke-width":2}});
+add({id:"sel-c",type:"circle",source:"sel",paint:{"circle-radius":13,"circle-color":"rgba(0,0,0,0)","circle-stroke-color":"#FF4B4B","circle-stroke-width":3}});
+add({id:"places-l",type:"symbol",source:"places",minzoom:13,layout:{"text-field":["get","n"],"text-font":["Noto Sans Regular"],"text-size":12,"text-offset":[0,1.1],"text-anchor":"top","text-optional":true,"text-max-width":9},paint:{"text-color":"#F3F4F6","text-halo-color":"#18191C","text-halo-width":1.6}});
+add({id:"stops-l",type:"symbol",source:"stops",minzoom:12,layout:{"text-field":["get","n"],"text-font":["Noto Sans Regular"],"text-size":12,"text-offset":[0,1.2],"text-anchor":"top","text-optional":true,"text-max-width":9},paint:{"text-color":"#FFB3B3","text-halo-color":"#18191C","text-halo-width":1.6}});
+mlSync()}
+function mlSync(){if(!ML||!ML.getSource("places"))return;const s=S.sel||{};
+ML.getSource("places").setData(FC(S.lp?D.filter(x=>x.la!=null&&ok(x)).map(x=>PT(x.ln,x.la,{id:x.id,n:x.n,s:x.s?1:0})):[]));
+const seen=new Set();ML.getSource("stops").setData(FC(S.ls?UP.filter(u=>{const k=u.la+","+u.ln;if(seen.has(k))return false;seen.add(k);return true}).map(u=>PT(u.ln,u.la,{i:u.i,n:u.pl})):[]));
+let sp=[];if(s.t=="p"){const d=D.find(x=>x.id==s.id);if(d&&d.la!=null)sp=[PT(d.ln,d.la,{})]}else if(s.t=="s"&&STOPS[s.i])sp=[PT(STOPS[s.i][6],STOPS[s.i][5],{})];
+ML.getSource("sel").setData(FC(sp));ML.getSource("home").setData(FC(HOME?[PT(HOME.ln,HOME.la,{})]:[]))}
+const cw=w=>Math.min(180,Math.max(1.2,w));
+function dims(){const svg=$("#mp");if(!svg)return null;const W=svg.clientWidth||360,H=svg.clientHeight||W*1.25;return{svg,W,H,k:V.w/W,h:V.w*H/W}}
+function setVB(){const d=dims();if(d)d.svg.setAttribute("viewBox",[V.x-V.w/2,V.y-d.h/2,V.w,d.h].map(v=>v.toFixed(3)).join(" "))}
+function moveMap(){if(!$("#mp"))return;setVB();clearTimeout(rb);if(Math.abs(V.w/BW-1)>.02)rb=setTimeout(drawMap,120)}
+function flyTo(t,ms){if(onML()){mlSync();const c=unpr(t.x,t.y);ML.flyTo({center:c,zoom:w2z(t.w,c[1]),duration:RM.matches?0:(ms||0)});return}if(RM.matches||!ms){V=Object.assign({},t);drawMap();return}const a=Object.assign({},V),t0=performance.now();
+const st=n=>{const e=Math.min(1,(n-t0)/ms),q=e<.5?2*e*e:1-((-2*e+2)**2)/2;V.x=a.x+(t.x-a.x)*q;V.y=a.y+(t.y-a.y)*q;V.w=a.w*Math.pow(t.w/a.w,q);if(e<1){setVB();requestAnimationFrame(st)}else drawMap()};requestAnimationFrame(st)}
+function zoomAt(px,py,nw){const d=dims();if(!d)return;nw=cw(nw);const mx=V.x+(px-d.W/2)*d.k,my=V.y+(py-d.H/2)*d.k,k2=nw/d.W;V.x=mx-(px-d.W/2)*k2;V.y=my-(py-d.H/2)*k2;V.w=nw}
+function go(k){flyTo(VIEWS[k],600)}
+function zm(f){flyTo({x:V.x,y:V.y,w:cw(V.w*f)},300)}
+function pin(x,y,k,c,on){const s=on?1.3:1,a=6.9*k*s,b=11*k*s,r=8*k*s,cy=y-15*k*s;return `<path d="M${x} ${y} L${x-a} ${y-b} A${r} ${r} 0 1 1 ${x+a} ${y-b} Z" style="fill:${c};stroke:${on?"var(--acc)":"var(--roadc)"}" stroke-width="${on?2.5:1.5}" vector-effect="non-scaling-stroke"/><circle cx="${x}" cy="${cy}" r="${3*k*s}" style="fill:var(--roadc)"/>`}
+function drawMap(){
+if(onML()){mlSync();nearList();return}
+const d=dims();if(!d)return;BW=V.w;setVB();const k=d.k,NS=' vector-effect="non-scaling-stroke"';
+const obs=[],LQ=[],ob=(x,y,a,b,c,e)=>obs.push([x/k+a,y/k+b,x/k+c,y/k+e]);
+const lab=(x,y,t,sz,st,pri,cand,wf,hide)=>{if(!hide)LQ.push({x,y,t,sz,st:st||"",pri,cand:cand||[[0,0,"start"]],wf:wf||.58})};
+let o=`<rect x="-200" y="-200" width="400" height="400" style="fill:var(--land)"/>`;
+if(V.w>25){const m=pr(38.22,-90.90),i=pr(38.98,-89.72);lab(m[0],m[1],"MISSOURI",18,"fill:var(--state);stroke:none;font-weight:800;letter-spacing:.2em",1,[[0,0,"middle"]],.9);lab(i[0],i[1],"ILLINOIS",18,"fill:var(--state);stroke:none;font-weight:800;letter-spacing:.2em",1,[[0,0,"middle"]],.9)}
+UP2.forEach(p=>{o+=`<path d="${p}" style="fill:var(--urban)"/>`});
+PP.forEach((p,i)=>{o+=`<path d="${p}" style="fill:var(--park)"/>`;const g=GEO.park[i];if(i==0?V.w<20:V.w<12){const c=g[1].reduce((a,b)=>[a[0]+b[0]/g[1].length,a[1]+b[1]/g[1].length],[0,0]),q=pr(c[0],c[1]);lab(q[0],q[1],g[0],11,"fill:var(--mut);font-style:italic;font-weight:500",2,[[0,4,"middle"],[0,-12,"middle"],[0,18,"middle"]])}});
+GEO.lake.forEach(l=>{const c=pr(l[0],l[1]);o+=`<ellipse cx="${c[0]}" cy="${c[1]}" rx="${l[2]}" ry="${l[3]}" style="fill:var(--water)"/>`});
+GEO.riv.forEach((r,i)=>{o+=`<path d="${RP[i]}" style="fill:none;stroke:var(--water);stroke-linecap:round;stroke-linejoin:round" stroke-width="${Math.max(r[1]/k,i?3.5:5).toFixed(2)}"${NS}/><path class="flow${r[2]<0?" rv":""}" d="${RP[i]}" style="fill:none;stroke:var(--water2);stroke-linecap:round" stroke-width="${Math.max(r[1]/k*.3,1.4).toFixed(2)}"${NS}/>`});
+if(V.w<14)STR.forEach((r,i)=>{o+=`<path d="${SP[i]}" style="fill:none;stroke:var(--str);stroke-linecap:round" stroke-width="2"${NS}/>`;if(V.w<9){const m=r[1][Math.floor(r[1].length/2)],q=pr(m[0],m[1]);lab(q[0],q[1],r[0],10,"fill:var(--mut);font-weight:500",1.5,[[0,-5,"middle"],[0,13,"middle"]])}});
+if(V.w<45)LOC.forEach((r,i)=>{o+=`<path d="${LP[i]}" style="fill:none;stroke:var(--locc);stroke-linecap:round;stroke-linejoin:round" stroke-width="${V.w<14?5:3.6}"${NS}/><path d="${LP[i]}" style="fill:none;stroke:var(--loc);stroke-linecap:round;stroke-linejoin:round" stroke-width="${V.w<14?3:2}"${NS}/>`;if(V.w<28){const q=pr(r[2][0],r[2][1]);lab(q[0],q[1],r[0],10.5,"fill:var(--mut);font-weight:600",2.5,[[0,-6,"middle"],[0,14,"middle"],[8,4,"start"]])}});
+const rw=V.w>80?[3.5,1.8]:[5,2.6];
+GEO.road.forEach((r,i)=>{o+=`<path d="${DP[i]}" style="fill:none;stroke:var(--roadc);stroke-linecap:round;stroke-linejoin:round" stroke-width="${rw[0]}"${NS}/>`});
+GEO.road.forEach((r,i)=>{o+=`<path d="${DP[i]}" style="fill:none;stroke:var(--road);stroke-linecap:round;stroke-linejoin:round" stroke-width="${rw[1]}"${NS}/>`});
+if(V.w<120)GEO.road.forEach(r=>r[2].forEach(q=>{const c=pr(q[0],q[1]),w=r[0].length>2?26:20;o+=`<rect x="${c[0]-w*k/2}" y="${c[1]-8*k}" width="${w*k}" height="${16*k}" rx="${4*k}" style="fill:#2456A6;stroke:#fff" stroke-width="1.5"${NS}/><text x="${c[0]}" y="${c[1]+4*k}" font-size="${11*k}" text-anchor="middle" style="fill:#fff;font-weight:800">${r[0]}</text>`;ob(c[0],c[1],-w/2-2,-10,w/2+2,10)}));
+if(V.w<90)GEO.rlab.forEach(l=>{const c=pr(l[1],l[2]);lab(c[0],c[1],l[0],11,"fill:var(--water);font-style:italic;font-weight:700",4,[[0,0,"middle"],[0,-16,"middle"],[0,16,"middle"]])});
+if(V.w<40){const a=pr(38.6247,-90.1848);o+=`<path d="M${a[0]-6*k} ${a[1]} Q${a[0]} ${a[1]-26*k} ${a[0]+6*k} ${a[1]}" style="fill:none;stroke:#8a96a0" stroke-width="2.5"${NS}/>`;ob(a[0],a[1],-7,-14,7,1);if(V.w<14)lab(a[0],a[1],"Gateway Arch",11,"fill:var(--mut);font-weight:500",3,[[9,12,"start"],[-9,12,"end"]])}
+if(V.w<70){const a=pr(38.749,-90.370);o+=`<rect x="${a[0]-5*k}" y="${a[1]-5*k}" width="${10*k}" height="${10*k}" rx="${2*k}" style="fill:var(--mut)"/>`;ob(a[0],a[1],-6,-6,6,6);lab(a[0],a[1],"Lambert Airport",11,"fill:var(--mut);font-weight:500",3,[[9,4,"start"],[-9,4,"end"],[0,-9,"middle"]])}
+if(V.w<16)GEO.hood.forEach(t=>{const p=pr(t[1],t[2]);lab(p[0],p[1],t[0],11,"fill:var(--mut);font-style:italic;font-weight:500",2,[[0,0,"middle"],[0,13,"middle"]])});
+const WIDE=new Set(["Downtown St. Louis","St. Charles","Wentzville","Alton","Edwardsville","Belleville","Festus","Hillsboro","Washington","Union","Grafton"]);
+TOWNS.forEach(t=>{if(V.w>100&&!WIDE.has(t[0]))return;if(V.w>70&&!MAJOR.has(t[0]))return;if(V.w<16&&t[0]=="Downtown St. Louis")return;const p=pr(t[1],t[2]),mj=MAJOR.has(t[0]);o+=`<circle cx="${p[0]}" cy="${p[1]}" r="${3*k}" style="fill:var(--ink);stroke:var(--land)" stroke-width="1.5"${NS}/>`;ob(p[0],p[1],-4,-4,4,4);lab(p[0],p[1],esc(V.w>40&&t[0]=="Downtown St. Louis"?"St. Louis":t[0]),mj?13:11.5,"font-weight:"+(mj?700:500),mj?6:3,[[6,-5,"start"],[-6,-5,"end"],[6,14,"start"],[-6,14,"end"]],mj?.62:.58)});
+// markers: small dots, nudged apart where they crowd
+const sel=S.sel||{},wide=V.w>60;let mk="",top="";
+const selKey=sel.t=="s"&&STOPS[sel.i]?STOPS[sel.i][5]+","+STOPS[sel.i][6]:"";
+const items=[];
+if(S.lp)D.filter(x=>x.la!=null&&ok(x)).forEach(x=>items.push({t:"p",d:x,p:pr(x.la,x.ln),on:sel.t=="p"&&sel.id==x.id}));
+if(S.ls){const seen=new Set();UP.forEach(u=>{const key=u.la+","+u.ln;if(seen.has(key))return;seen.add(key);items.push({t:"s",u,p:pr(u.la,u.ln),on:key==selKey})})}
+const P=items.filter(it=>!it.on).map(it=>({it,ox:it.p[0]/k,oy:it.p[1]/k,x:it.p[0]/k,y:it.p[1]/k}));
+const gap=wide?8:13,cap=wide?10:22;
+for(let n=0;n<6;n++){for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){let dx=P[j].x-P[i].x,dy=P[j].y-P[i].y,dd=Math.hypot(dx,dy);if(dd>=gap)continue;if(dd<.01){dx=Math.cos(i*2.4+j);dy=Math.sin(i*2.4+j);dd=1}const f=(gap-dd)/2/dd;P[i].x-=dx*f;P[i].y-=dy*f;P[j].x+=dx*f;P[j].y+=dy*f}
+P.forEach(q=>{const ex=q.x-q.ox,ey=q.y-q.oy,e=Math.hypot(ex,ey);if(e>cap){q.x=q.ox+ex*cap/e;q.y=q.oy+ey*cap/e}})}
+MKS=[];const r0=wide?4.5:6;
+P.sort((a,b)=>(a.it.t=="s")-(b.it.t=="s")).forEach(q=>{const x=q.x*k,y=q.y*k,it=q.it;
+if(it.t=="p"){MKS.push({t:"p",id:it.d.id,x,y});ob(x,y,-r0-1,-r0-1,r0+1,r0+1);o+=`<circle cx="${x}" cy="${y}" r="${r0*k}" style="fill:${it.d.s?"var(--sw)":"var(--dot)"};stroke:var(--roadc)" stroke-width="1.6"${NS}/>`;
+lab(x,y,esc(it.d.n),12,"",5,[[r0+4,4,"start"],[-r0-4,4,"end"],[0,-r0-5,"middle"],[0,r0+13,"middle"]],.58,V.w>=7)}
+else{const r=wide?4:r0+1;MKS.push({t:"s",i:it.u.i,x,y});ob(x,y,-r*1.5,-r*1.5,r*1.5,r*1.5);mk+=`${wide?"":`<circle class="pulse" cx="${x}" cy="${y}" r="${r*k}" style="fill:none;stroke:var(--acc)" stroke-width="2.5"${NS}/>`}<rect x="${x-r*k}" y="${y-r*k}" width="${2*r*k}" height="${2*r*k}" rx="${2*k}" transform="rotate(45 ${x} ${y})" style="fill:var(--acc);stroke:var(--accink)" stroke-width="1.5"${NS}/>`;
+lab(x,y,esc(it.u.pl),12,"",6,[[r*1.5+4,4,"start"],[-r*1.5-4,4,"end"],[0,-r*1.5-4,"middle"]],.58,V.w>=7)}});
+items.filter(it=>it.on).forEach(it=>{const x=it.p[0],y=it.p[1];
+if(it.t=="p"){MKS.push({t:"p",id:it.d.id,x,y:y-12*k});ob(x,y,-11,-31,11,1);lab(x,y,esc(it.d.n),13,"font-weight:700",10,[[13,-15,"start"],[-13,-15,"end"],[0,15,"middle"]],.62);top+=pin(x,y,k,it.d.s?"var(--sw)":"var(--dot)",1)}
+else{const r=10;MKS.push({t:"s",i:it.u.i,x,y});ob(x,y,-14,-14,14,14);lab(x,y,esc(it.u.pl),13,"font-weight:700",10,[[18,4,"start"],[-18,4,"end"],[0,-18,"middle"]],.62);top+=`<rect x="${x-r*k}" y="${y-r*k}" width="${2*r*k}" height="${2*r*k}" rx="${3*k}" transform="rotate(45 ${x} ${y})" style="fill:var(--acc);stroke:var(--ink)" stroke-width="3"${NS}/>`}});
+if(HOME){const h=pr(HOME.la,HOME.ln);ob(h[0],h[1],-10,-10,10,10);lab(h[0],h[1],"Your ZIP",12,"font-weight:700;fill:#2A7DE1",9,[[12,4,"start"],[-12,4,"end"],[0,-13,"middle"]],.62);top+=`<circle class="pulse" cx="${h[0]}" cy="${h[1]}" r="${8*k}" style="fill:none;stroke:#2A7DE1" stroke-width="2.5"${NS}/><circle cx="${h[0]}" cy="${h[1]}" r="${8*k}" style="fill:#2A7DE1;stroke:#fff" stroke-width="3"${NS}/>`}
+mk+=top;
+// labels: highest priority first, skipped if they would overlap anything
+let lb="";const PL=[];LQ.sort((a,b)=>b.pri-a.pri).forEach(l=>{const bx=l.x/k,by=l.y/k,w=l.t.replace(/&[a-z#0-9]+;/g,"x").length*l.sz*l.wf+4;
+for(const c of l.cand){const x=bx+c[0],y=by+c[1],x1=c[2]=="end"?x-w:c[2]=="middle"?x-w/2:x,r=[x1-2,y-l.sz,x1+w+2,y+3];
+if((l.pri>=9?PL:obs).some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))continue;obs.push(r);PL.push(r);
+lb+=`<text class="pl" x="${(x*k).toFixed(3)}" y="${(y*k).toFixed(3)}" font-size="${(l.sz*k).toFixed(3)}" stroke-width="${(3.5*k).toFixed(3)}" text-anchor="${c[2]}" style="${l.st}">${l.t}</text>`;break}});
+d.svg.innerHTML=o+mk+lb;nearList()}
+function nearList(){const el=$("#near");if(!el)return;const c=HOME?pr(HOME.la,HOME.ln):[V.x,V.y];
+const L=D.filter(x=>x.la!=null&&ok(x)).map(x=>{const p=pr(x.la,x.ln);return{x,dd:Math.hypot(p[0]-c[0],p[1]-c[1])}}).sort((a,b)=>a.dd-b.dd).slice(0,6);
+el.innerHTML=`<h3>${HOME?(HOME.gps?"Closest to you":"Closest to "+HOME.z+" ("+esc(HOME.n)+")"):"Closest to the middle of the map"}</h3>`+(L.length?L.map(r=>`<button class="nr" onclick="pick(${r.x.id})"><i style="background:${r.x.s?"var(--sw)":"var(--dot)"}"></i><span>${esc(r.x.n)}<small>${esc(r.x.c)} · ${esc(r.x.h)}</small></span><b>${r.dd.toFixed(r.dd<10?1:0)} mi</b></button>`).join(""):'<p class="sub">No places match these filters.</p>')}
+function pick(id){const d=D.find(x=>x.id==id);if(!d)return;S.sel={t:"p",id};const p=pr(d.la,d.ln);detail();flyTo({x:p[0],y:p[1],w:Math.min(V.w,4)},500);const m=$("#mdet");if(m)m.scrollIntoView({block:"nearest",behavior:RM.matches?"auto":"smooth"})}
+function stopsAt(i){const s=STOPS[i],key=s[5]+","+s[6];return UP.filter(u=>u.la+","+u.ln==key)}
+function detail(){
+const el=$("#mdet");if(!el)return;const s=S.sel;if(!s){el.innerHTML="";return}
+if(s.t=="p"){const d=D.find(x=>x.id==s.id);el.innerHTML=d?card(d):"";return}
+if(s.t=="m"){el.innerHTML=`<article class="card near" style="margin:12px 16px"><h3>${s.l.length} spots right here</h3>${s.l.map(q=>{if(q.t=="p"){const d=D.find(x=>x.id==q.id);return `<button class="nr" onclick="S.sel={t:'p',id:${d.id}};drawMap();detail()"><i style="background:${d.s?"var(--sw)":"var(--dot)"}"></i><span>${esc(d.n)}<small>${esc(d.c)}</small></span></button>`}const u=UP.find(x=>x.i==q.i);return `<button class="nr" onclick="S.sel={t:'s',i:${q.i}};drawMap();detail()"><i style="background:var(--acc);border-radius:2px"></i><span>${esc(u.pl)}<small>Truck stop this week</small></span></button>`}).join("")}</article>`;return}
+const at=stopsAt(s.i);if(!at.length){el.innerHTML="";return}
+el.innerHTML=`<article class="card"><h2>${esc(at[0].pl)}</h2><div class="sub">${esc(at[0].ad)}</div>${at.map(u=>{const d=D.find(x=>x.n==u.n);return `<div class="stop"><div><b>${esc(u.n)}</b><br><small>${fmt(u.dt)}, ${esc(u.tm)}</small></div>${d?`<button class="chip" onclick="S.sel={t:'p',id:${d.id}};detail()">See truck</button>`:""}</div>`}).join("")}${dbt(at[0].ad,"lk")}<p class="sub" style="margin:6px 0 0">Some stops are workplace lunches that may be for employees only.</p></article>`}
+let mro=null;
+function bindMap(){
+if(GL&&$("#mlslot")){mlMount();return}
+const svg=$("#mp");if(!svg)return;
+if(mro)mro.disconnect();let lastW=0;mro=new ResizeObserver(()=>{const w=svg.clientWidth;if(w&&w!=lastW){lastW=w;drawMap()}});mro.observe(svg);
+const pts=new Map();let moved=0,pn=null,hit=null;
+const sched=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;moveMap()})};
+const rel=(x,y)=>{const b=svg.getBoundingClientRect();return[x-b.left,y-b.top]};
+const two=()=>{const a=[...pts.values()];return{d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),m:rel((a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2)}};
+svg.addEventListener("pointerdown",e=>{try{svg.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;hit=rel(e.clientX,e.clientY);if(pts.size==2){const t=two();pn={d:t.d,w:V.w}}});
+svg.addEventListener("pointermove",e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+if(pts.size==1){const k=V.w/(svg.clientWidth||360);V.x-=dx*k;V.y-=dy*k;moved+=Math.abs(dx)+Math.abs(dy)}else if(pn){const t=two();zoomAt(t.m[0],t.m[1],pn.w*pn.d/Math.max(1,t.d));moved+=10}
+sched()});
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pn=null;
+if(moved<6&&hit&&pts.size==0){const d=dims(),mx=V.x+(hit[0]-d.W/2)*d.k,my=V.y+(hit[1]-d.H/2)*d.k;
+const near=MKS.map(m=>({m,dd:Math.hypot(m.x-mx,m.y-my)/d.k})).filter(q=>q.dd<20).sort((a,b)=>a.dd-b.dd);
+if(near.length){const close=near.filter(q=>q.dd<near[0].dd+7);S.sel=close.length>1&&V.w>3?{t:"m",l:close.map(q=>q.m)}:near[0].m.t=="p"?{t:"p",id:near[0].m.id}:{t:"s",i:near[0].m.i};drawMap();detail();const m=$("#mdet");if(m)m.scrollIntoView({block:"nearest",behavior:RM.matches?"auto":"smooth"})}}hit=null};
+svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
+svg.addEventListener("wheel",e=>{e.preventDefault();const r=rel(e.clientX,e.clientY);zoomAt(r[0],r[1],V.w*(e.deltaY>0?1.15:1/1.15));sched()},{passive:false})}
+// ---- trucks tab ----
+function trucksView(){
+const days=[...new Set(UP.map(s=>s.dt))];
+const sched=days.length?days.map(dt=>`<div class="day">${fmt(dt)}</div><div class="card" style="margin-top:4px">${UP.filter(s=>s.dt==dt).map(s=>{const d=D.find(x=>x.n==s.n);return `<div class="stop"><div><b>${esc(s.n)}</b>${d?` <small>· ${esc(d.c)}</small>`:""}<br>${esc(s.pl)}, ${esc(s.tm)}<br><small>${esc(s.ad)}</small></div><div>${dbt(s.ad,"lk")}<br><button class="chip" onclick="S.v='m';S.sel={t:'s',i:${s.i}};const p=pr(${s.la},${s.ln});V={x:p[0],y:p[1],w:6};R()">Map</button></div></div>`}).join("")}</div>`).join(""):`<p class="empty">This week’s posted stops have passed. <a class="lk" href="https://www.stlfta.com/" target="_blank" rel="noopener">See the latest schedule</a></p>`;
+const t=D.filter(d=>d.k=="truck"&&ok(d)).sort((p,q)=>(UP.some(s=>s.n==q.n)-UP.some(s=>s.n==p.n))||p.n.localeCompare(q.n));
+return `<div class="card"><h2>Truck stops this week</h2><p class="sub" style="margin-bottom:0">Posted by trucks on the <a class="lk" href="https://www.stlfta.com/" target="_blank" rel="noopener">St. Louis Food Truck Association</a> site as of Dec 14. Some are workplace lunches that may be for employees only. Plans change, so check the truck’s live schedule before you go.</p></div>${sched}<h2 class="h" style="margin:18px 16px 0">All trucks</h2>${filters()}${list(t,"No trucks match these filters.")}`}
+function R(){
+$(".tabs").innerHTML=Object.keys(TABS).map(k=>`<button role="tab" aria-selected="${S.v==k}" onclick="S.v='${k}';R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>${TABS[k]}</button>`).join("");
+$("#sd").innerHTML=[0,5,10,25].map(m=>`<button class="chip" aria-pressed="${S.smax==m}" onclick="S.smax=${m};R()">${m?"Within "+m+" mi":"Any distance"}</button>`).join("");
+$("#sdn").textContent=S.smax?(HOME?`Counting from ${HOME.gps?"your location":"your ZIP, "+HOME.z}. Your filters apply too.`:"Counting from downtown St. Louis. Add your ZIP below to count from you."):"Picks a random place that matches your filters.";
+const a=D.filter(ok);let h="";
+if(S.v=="x"){let f=a.slice();if(S.sort=="near")f.sort((p,q)=>(mi(p)??1e9)-(mi(q)??1e9));else f.sort((p,q)=>p.n.localeCompare(q.n));const pk=S.pick?D.find(x=>x.id==S.pick):null;if(pk)f=f.filter(x=>x.id!=pk.id);
+const pm=pk?mi(pk):null;
+h=(S.smsg?`<p class="warn">${S.smsg}</p>`:"")+(pk?`<section class="surp" id="surp"><div class="sh"><b>Your surprise pick</b><span>${pm!=null?pm.toFixed(pm<10?1:0)+" mi "+(HOME?"from "+(HOME.gps?"you":HOME.z):"from downtown"):"No map pin"}</span></div>${card(pk)}<div class="row"><button class="act go" onclick="sur()">Try another</button>${pk.la!=null?`<button class="act" onclick="showOnMap(${pk.id})">Show on map</button>`:""}<button class="act" onclick="S.pick=null;R()">Close</button></div></section>`:"")+zipBar()+filters()+`<div class="chips"><button class="chip" aria-pressed="${S.sort=="az"}" onclick="S.sort='az';R()">A to Z</button><button class="chip" aria-pressed="${S.sort=="near"}" onclick="S.sort='near';R()">${HOME?"Nearest to "+(HOME.gps?"me":HOME.z):"Nearest to downtown"}</button></div><p class="legend" style="margin-top:8px">${f.length} places</p>`+list(f,"No matches. Try another cuisine or filter.")+`<p class="legend" style="margin:20px 16px 8px">Prices show only where I could verify them online, and they may change. A Menu button appears only when a place posts its menu on its own website; Order online opens an ordering site’s menu.</p>`}
+else if(S.v=="m")h=mapView();
+else if(S.v=="k")h=trackView();
+else if(S.v=="t")h=trucksView();
+else{const sv=D.filter(d=>L.save.includes(d.id)),bn=D.filter(d=>L.been.includes(d.id));h=`<div class="card"><h2>Directions open in</h2><div class="chips" style="padding:8px 0 0;margin:0;flex-wrap:wrap;overflow:visible">${[["","Ask each time"],["apple","Apple Maps"],["google","Google Maps"]].map(o=>`<button class="chip" aria-pressed="${MP==o[0]}" onclick="setMP('${o[0]}')">${o[1]}</button>`).join("")}</div></div><div class="card"><h2>Move your list</h2><p class="sub">Copy your saved places, visits and tracked trucks into another copy of the app.</p><div class="row"><button class="act" onclick="expL()">Get my list code</button><button class="act" onclick="$('#lcode').hidden=false;$('#lcode').value='';$('#lload').hidden=false;$('#lcode').focus()">Load a list code</button></div><textarea id="lcode" hidden rows="3" aria-label="List code" style="width:100%;margin-top:10px;font:14px ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px"></textarea><button class="act go" id="lload" hidden onclick="impL()">Load it</button><p class="legend" id="lmsg" style="margin:6px 0 0"></p></div><p class="stat">Visited ${bn.length} of ${D.length} places</p><h2 class="h" style="margin:14px 16px 0">Want to try</h2>`+list(sv,"Tap Try on any place to start your list.")+`<h2 class="h" style="margin:14px 16px 0">Been there</h2>`+list(bn,"Places you mark visited show up here.")}
+$("#app").innerHTML=h;
+if(S.v=="m"){bindMap();drawMap();detail()}}
+R();
+</script>
+
+</body>
+</html>
