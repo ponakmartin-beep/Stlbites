@@ -6,13 +6,17 @@
 <meta name="description" content="Find and explore food in St. Louis and 60 miles around it: trucks, family shops, bakeries, sweets and drinks.">
 <meta name="theme-color" content="#18191C">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="STL Bites">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;--bg:#18191C;--card:#24262A;--ink:#F3F4F6;--mut:#AEB3BB;--line:#3A3D43;--brand:#FF4B4B;--onb:#FFFFFF;--acc:#FF4B4B;--accink:#FFFFFF;--fam:#FF8A7A;--sw:#FF8AD8;--dot:#5CC8FF;--land:#1E2226;--park:#213A2A;--water:#2B6A92;--water2:#8FD0F5;--road:#D9A441;--roadc:#121417;--state:#5A6168;--urban:#272C31;--loc:#4A5058;--locc:#141618;--str:#32373D}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;--bg:#18191C;--card:#24262A;--ink:#F3F4F6;--mut:#AEB3BB;--line:#3A3D43;--brand:#FF4B4B;--onb:#FFFFFF;--acc:#FF4B4B;--accink:#FFFFFF;--fam:#FF8A7A;--sw:#FF8AD8;--trk:#7BE495;--drk:#C9A2FF;--dot:#5CC8FF;--land:#1E2226;--park:#213A2A;--water:#2B6A92;--water2:#8FD0F5;--road:#D9A441;--roadc:#121417;--state:#5A6168;--urban:#272C31;--loc:#4A5058;--locc:#141618;--str:#32373D}
 *{min-width:0}
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 56px)}
 body{margin:0 auto;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;max-width:720px;overflow-x:clip;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
@@ -99,7 +103,7 @@ select{font:inherit;font-size:16px;padding:9px;min-height:44px;border:1px solid 
 .nr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 4px;min-height:56px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}
 .nr:first-of-type{border-top:0}.nr i{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--roadc);box-shadow:0 0 0 1px var(--line)}.nr span{flex:1;min-width:0}.nr small{color:var(--mut);display:block}.nr b{flex:none;font-size:.9rem;color:var(--mut)}
 .flt{margin:4px 0}.flt summary{padding:6px 16px;font-weight:600;color:var(--ink);cursor:pointer}
-.key{display:flex;gap:14px;flex-wrap:wrap;margin:6px 16px;font-size:.84rem;color:var(--mut)}
+.key{display:flex;gap:8px 14px;flex-wrap:wrap;margin:6px 16px;font-size:.84rem;color:var(--mut);align-items:center}.key span{display:inline-flex;align-items:center;gap:6px}.ki{width:20px;height:20px;flex:none}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid var(--ink)}
 .sq{border-radius:2px}
 .day{margin:14px 16px 4px;font-weight:700}
@@ -419,7 +423,94 @@ const E=[
 ["Baba’s Restaurant","s","Pakistani & Indian","",0,"County","Overland, 10276 Page Ave",38.70,-90.371,"Halal; inside Saint Louis Halal Meat, Grocery & Foods."],
 ["Sameem Afghan Restaurant","s","Afghan","",0,"City","The Grove, 4341 Manchester Ave",38.6265,-90.2615,"Rated 4.6 with over 600 reviews."],
 ["Manileño","s","Filipino","sweet",1,"City","South Grand",38.5945,-90.2445,"Family-owned by the Torio family, with a bakery downstairs. Pancit, adobo, lumpia and ube treats."],
-["The Fattened Caf","s","Filipino BBQ","",0,"City","Tower Grove East, 3405 S Jefferson Ave",38.595,-90.224,"Filipino barbecue; rated 4.9."]
+["The Fattened Caf","s","Filipino BBQ","",0,"City","Tower Grove East, 3405 S Jefferson Ave",38.595,-90.224,"Filipino barbecue; rated 4.9."],
+["Jalea Peruvian Bistro", "s", "Peruvian", "", 0, "St. Charles Co.", "St. Charles, 323 N Main St", 38.7868, -90.4838, "Small bistro on Main Street. Ceviche, fried seafood and Peruvian rice dishes.", "https://www.jaleaperuvianbistro.com/"],
+["La Patisserie Paris", "s", "French bakery", "sweet", 0, "St. Charles Co.", "St. Charles, 524 S Main St", 38.7778, -90.4805, "French tea room with pastries and Old World decor.", "https://lapatisserieparis.com/"],
+["La Vie Vegan Bistro", "s", "Vegan French cafe", "", 0, "St. Charles Co.", "St. Charles, 524 S Main St", 38.7776, -90.4808, "Plant-based crepes, BLTs and pastries.", "https://lavievegan.com/"],
+["Fan’s Asian Corner", "s", "Chinese", "", 0, "St. Charles Co.", "St. Charles, 2013 Zumbehl Rd", 38.7905, -90.5305, "Soup dumplings, roujiamo, dim sum and boba tea.", "https://www.fansasiancorner.com/"],
+["Fratelli’s Ristorante", "s", "Italian", "", 0, "St. Charles Co.", "St. Charles, 2061 Zumbehl Rd", 38.7915, -90.5315, "Affordable St. Louis-style Italian with scratch-made sauces.", "https://www.fratellisristorante.com/"],
+["Sucrose Bakery", "s", "Bakery", "sweet", 0, "St. Charles Co.", "St. Charles, 700 S Fifth St", 38.7772, -90.4865, "European-style pastries, cakes and coffee.", "https://www.sucrosebakerystl.com/"],
+["Lewis & Clark’s", "s", "American", "", 0, "St. Charles Co.", "St. Charles, 217 S Main St", 38.7812, -90.4815, "Gastropub in a restored historic building, known for its Mud Pie.", "https://www.lewisandclarksrestaurant.com/"],
+["Llywelyn’s Pub St. Charles", "s", "Pub", "", 0, "St. Charles Co.", "St. Charles, 100 N Main St", 38.7838, -90.4826, "Long beer list and well-liked fish and chips.", "https://llywelynspub.com/"],
+["Novellus", "s", "Italian", "", 0, "St. Charles Co.", "St. Charles, 201 N Main St", 38.7852, -90.4831, "Main Street Italian with a bookstore theme, plus breakfast and lunch.", "https://novellusdining.com/"],
+["Savor", "s", "American", "", 0, "St. Charles Co.", "St. Charles, 221 N Main St", 38.7856, -90.4833, "Crawfish ravioli, burgers and weekend live music in a century-old building.", "https://savorstcharles.com/"],
+["The Main House", "s", "American", "", 0, "St. Charles Co.", "St. Charles, 500 S Main St", 38.7782, -90.4806, "Dining in a 19th-century townhouse with a brick patio by the river.", "https://mainhouseonmain.com/"],
+["Loaded Elevated Nachos", "s", "Mexican", "", 0, "St. Charles Co.", "St. Charles, 1450 Beale St", 38.7968, -90.4885, "Creative nachos on a menu that keeps changing.", "https://loadednachos.com/"],
+["Magpie’s Cafe", "s", "Cafe", "", 0, "St. Charles Co.", "St. Charles, Main Street", 38.78, -90.481, "Known for loaded baked potato soup and daily quiches.", ""],
+["Shay’s Creole Smokehouse", "s", "Creole BBQ", "", 0, "St. Charles Co.", "St. Charles, 912 S Main St", 38.7745, -90.4795, "Gumbo and smoked brisket Reuben, on a patio by an old mill.", ""],
+["Pink Willow Café", "s", "Cafe", "", 0, "St. Charles Co.", "Cottleville, 5523 Oak St", 38.7463, -90.6562, "Breakfast and lunch with a strong coffee program.", "https://pinkwillowcafe.com/"],
+["Plank Road Pizza", "s", "Pizza", "", 0, "St. Charles Co.", "Cottleville, 5212 Hwy N", 38.7455, -90.6585, "Creative pizzas in old-town Cottleville.", "https://www.plankroadpizza.com/"],
+["Oak Street Inn & Lounge", "s", "American", "", 0, "St. Charles Co.", "Cottleville, 5521 Oak St", 38.7466, -90.6558, "Seasonal, local menu in a converted historic house.", "https://www.oakstreetinnandlounge.com/"],
+["Frankie Martin’s Garden", "s", "Food truck park", "", 0, "St. Charles Co.", "Cottleville, 5372 St. Charles St", 38.7475, -90.654, "Rotating food trucks, a family-friendly yard and a whiskey and wine bar.", "https://frankiemartinsgarden.com/"],
+["Noto Italian Restaurant", "s", "Italian pizza", "", 0, "St. Charles Co.", "St. Peters, 5105 Westwood Dr", 38.787, -90.6215, "Neapolitan pizza and handmade pasta. Reservations go fast.", "https://www.notopizza.com/"],
+["Bormio", "s", "Alpine", "", 0, "St. Charles Co.", "St. Peters, 5105 Westwood Dr", 38.7873, -90.622, "Hearty Alpine-inspired dishes and a great cocktail menu.", "https://www.bormiostl.com/"],
+["Erio’s Ristorante", "s", "Italian", "", 1, "St. Charles Co.", "St. Peters, 951 Jungermann Rd", 38.775, -90.596, "Family-run Sicilian-style Italian with roots in the 1970s.", "https://eriosristorante.com/"],
+["Sunisa’s Thai Restaurant", "s", "Thai", "", 0, "St. Charles Co.", "St. Peters, near Mid Rivers Mall", 38.7935, -90.6105, "Big menu of soups, curries and sweet black sticky rice.", "https://www.sunisasthairestaurant.com/"],
+["Lil’ Mickey’s Memphis Barbeque", "s", "BBQ", "", 0, "St. Charles Co.", "St. Peters, 1020 Cave Springs Blvd", 38.786, -90.585, "Memphis-style BBQ. Brisket sandwiches and St. Louis-style ribs.", ""],
+["Copper Chimney Indian Cuisine", "s", "Indian", "", 0, "St. Charles Co.", "St. Peters, 200 Mid Rivers Center", 38.7905, -90.6135, "Indian food with a popular lunch buffet.", ""],
+["Hobos at the American Legion", "s", "BBQ", "", 0, "St. Charles Co.", "Old Town St. Peters, 200 Main St", 38.8005, -90.627, "Smoked fried chicken, ribs and pulled pork.", ""],
+["Osteria Forto", "s", "Italian", "", 0, "St. Charles Co.", "O’Fallon, 2509 Hwy K", 38.77, -90.7, "Chef Fortunato Pietoso’s Italian, like pork rib chop saltimbocca.", "https://www.osteriaforto.com/"],
+["Ethyl’s Smokehouse & Saloon", "s", "BBQ", "", 0, "St. Charles Co.", "O’Fallon, 8505 Veterans Memorial Pkwy", 38.8015, -90.733, "BBQ and comfort food with a huge patio and sand volleyball.", "https://ethylssmokehouse.com/"],
+["Stefanina’s Pizzeria & Restaurant", "s", "Italian pizza", "", 0, "St. Charles Co.", "Wentzville", 38.8105, -90.86, "Local favorite since 1981. Thin-crust pizza with Provel.", ""],
+["Duke’s BBQ", "s", "BBQ", "", 0, "St. Charles Co.", "Wentzville, 100 Ash St", 38.813, -90.8525, "Brisket, ribs, pulled pork and sides.", "https://dukesbbqshack.com/"],
+["The Tattooed Dog", "s", "Burgers", "", 0, "St. Charles Co.", "Wentzville", 38.8, -90.865, "Gourmet burgers and loaded fries.", ""],
+["BC’s Kitchen", "s", "American", "", 0, "St. Charles Co.", "Lake St. Louis, 11 Meadows Circle", 38.792, -90.781, "Seasonal New American food and creative cocktails.", "https://bcskitchen.com/"],
+["Ed’s Delicatessen", "s", "Deli", "", 0, "Metro East", "Edwardsville, 222 N Main St", 38.8143, -89.9535, "Reubens, roast beef and crab rolls.", ""],
+["Gulf Shores Restaurant & Grill", "s", "Cajun", "", 0, "Metro East", "Edwardsville, 215 Harvard Dr", 38.7945, -89.9745, "Étouffée, jambalaya, po’ boys and live music.", "https://gulfshoresrestaurantandgrill.com"],
+["Sugo’s Spaghetteria", "s", "Italian", "", 0, "Metro East", "Edwardsville, 243 Harvard Dr", 38.795, -89.975, "Affordable classic Italian.", "https://sugoscucina.com"],
+["Oriental Spoon", "s", "Korean", "", 0, "Metro East", "Edwardsville, 229 Harvard Dr", 38.7948, -89.9748, "Bulgogi, bibimbap and other Korean dishes.", "http://www.orientalspoon.net/"],
+["Mr. Curry’s India Restaurant", "s", "Indian", "", 0, "Metro East", "Edwardsville, 7403 Marine Rd", 38.788, -89.935, "Curries, biryani, dosa and a Sunday buffet.", "https://mrcurrys.com"],
+["Doc’s Smokehouse", "s", "BBQ", "", 1, "Metro East", "Edwardsville, 6108 Shoger Dr", 38.79, -89.95, "Family-owned BBQ known for its smoked meats.", "https://docssmokehouse.com/"],
+["Annie’s Frozen Custard", "s", "Frozen custard", "sweet", 0, "Metro East", "Edwardsville, 245 S Buchanan St", 38.8085, -89.957, "Classic custard stand. Also has hot dogs.", "https://anniesfrozencustard.com/"],
+["Peel Wood Fired Pizza", "s", "Pizza", "", 0, "Metro East", "Edwardsville, 921 S Arbor Vitae; also O’Fallon IL", 38.802, -89.957, "Wood-fired pizza with creative toppings.", "https://www.peelpizza.com/"],
+["1818 Chophouse", "s", "Steakhouse", "", 0, "Metro East", "Edwardsville, 6170 Bennett Dr", 38.793, -89.952, "Upscale steakhouse with a range of prices.", "https://1818chophouse.com"],
+["Clara B’s Kitchen Table", "s", "Southern brunch", "", 0, "Metro East", "Belleville, 732 S Illinois St", 38.5055, -89.9835, "Big-portion scratch brunch.", "https://clarabs.com"],
+["The Cured and Cultured", "s", "American", "", 0, "Metro East", "Belleville, 6401 W Main St", 38.533, -90.048, "Live-fire cooking, house-cured deli meats and a spirit shop.", "https://www.instagram.com/thecuredandcultured"],
+["Fletcher’s Kitchen & Tap", "s", "American", "", 0, "Metro East", "Belleville, 6101 W Main St; also Swansea", 38.531, -90.042, "Pastas, sandwiches, smoked ribs and burgers.", "https://fletcherskitchen.com"],
+["Grafted Wine Bar & Lounge", "s", "Wine bar", "drink", 0, "Metro East", "Belleville, 310 E Washington St", 38.513, -89.98, "Wine bar in an 1850s mansion, with meat and cheese boards.", "https://grafted.wine/"],
+["Seven Bar & Restaurant", "s", "American & sushi", "", 0, "Metro East", "Belleville, 7 S High St and 28 E Main St", 38.514, -89.984, "Two spots under one name: a bar and restaurant, plus a sushi bar.", "https://sevenbelleville.com"],
+["10th Street Baking Co.", "s", "Bakery", "sweet", 0, "Metro East", "Belleville, 1021 W Main St", 38.516, -89.998, "Donuts and desserts, then cocktails and cheese plates at night.", ""],
+["Soulcial Kitchen", "s", "Food truck park", "", 0, "Metro East", "Swansea, 127 N Belt E", 38.5355, -89.989, "Kitchen that hosts a rotating lineup of food trucks.", "https://soulcialkitchen.com"],
+["June’s Breakfast + Patio", "s", "Breakfast", "", 0, "Metro East", "Shiloh, 430 S Main St", 38.56, -89.898, "Breakfast café known for its breakfast sandwich.", "https://www.junesinshiloh.com"],
+["Andria’s Restaurant", "s", "Steakhouse", "", 1, "Metro East", "O’Fallon IL, 6805 Old Collinsville Rd", 38.605, -89.933, "Family-run steak and seafood spot in an old house.", "https://andrias.com"],
+["Le Ono", "s", "French Polynesian", "", 0, "Metro East", "O’Fallon IL, 101 S Cherry St", 38.592, -89.9115, "French Polynesian with Hawaiian influences.", ""],
+["Gears Bar & Cafe", "s", "Cafe", "", 0, "Metro East", "O’Fallon IL, 201 E State St", 38.5925, -89.909, "Bar and café inside a bike shop. Microbrews and sandwiches.", "https://bikesurgeon.com/gears-bar-and-cafe/"],
+["Thai House", "s", "Thai", "", 0, "Metro East", "Columbia IL, 109 S Main St", 38.443, -90.201, "Known for pad thai and low prices.", "https://thaihousecolumbiail.com"],
+["Kruta Bakery", "s", "Bakery", "sweet", 1, "Metro East", "Collinsville", 38.67, -89.99, "Family-owned since 1919. Pastries, breads, pies and cakes.", ""],
+["Old Herald Brewery & Distillery", "s", "American", "", 0, "Metro East", "Collinsville, 115 E Clay St", 38.672, -89.9835, "Pub food, Sunday brunch and monthly chef’s dinners. Home of The Press House kitchen.", "https://www.oldheraldbrewing.com/"],
+["Ravanelli’s Italian Steakhouse", "s", "Italian steakhouse", "", 0, "Metro East", "Collinsville", 38.674, -89.987, "Steaks, toasted ravioli and the King Pasta Pie.", ""],
+["Fazzi’s Bar and Grill", "s", "Greek", "", 0, "Metro East", "Collinsville", 38.67, -89.981, "Gyros, lamb chops and steaks from scratch recipes.", ""],
+["Uptown Scoops Frozen Custard", "s", "Frozen custard", "sweet", 0, "Metro East", "Uptown Collinsville", 38.6715, -89.985, "Custard plus sandwiches, pizza and salads.", ""],
+["My Just Desserts", "s", "Bakery cafe", "sweet", 0, "Metro East", "Alton, 31 E Broadway", 38.889, -90.186, "Homemade breads and pies with a Mississippi River view.", "http://www.myjustdesserts.org/"],
+["Post Commons", "s", "Coffee & brunch", "drink", 0, "Metro East", "Alton, 300 Alby St", 38.8925, -90.183, "Community coffee house with all-day brunch.", "https://www.postcommons.com/"],
+["Gentelin’s on Broadway", "s", "American", "", 0, "Metro East", "Alton, 122 E Broadway", 38.8895, -90.1845, "Upscale fusion with river views.", "http://www.gentelinsonbroadway.com/"],
+["Castelli’s Moonlight", "s", "Italian", "", 1, "Metro East", "Alton, 3400 Fosterburg Rd", 38.92, -90.125, "Family-run since 1937. Steak, chicken and Italian classics.", "http://www.castellis255.com/"],
+["Johnson’s Corner", "s", "Diner", "", 0, "Metro East", "Alton, 2000 State St", 38.905, -90.18, "Old-school diner known for its pork tenderloin.", "https://johnsonscorneralton.com/"],
+["Lovett’s Snoots, Fish, Chicken and More", "s", "Soul food", "", 0, "Metro East", "Alton, 2512 College Ave", 38.905, -90.14, "Local soul food, including snoots.", ""],
+["Tab’s Cafe", "s", "Cafe", "", 0, "Metro East", "Alton, 400 State St", 38.892, -90.188, "East Coast-style breakfast and lunch. Philly steaks and kebabs.", "https://tabscafe.com/"],
+["Old Bakery Beer Company", "s", "Brewpub", "drink", 0, "Metro East", "Alton, 400 Landmarks Blvd", 38.8875, -90.18, "Organic beers and pub food in a historic bakery building.", "https://www.oldbakerybeer.com"],
+["Bakers & Hale", "s", "American", "", 0, "Metro East", "Godfrey, 7120 Montclaire Ave", 38.945, -90.19, "Farm-to-table seasonal menu in a country setting.", "https://bakershale.com"],
+["Carver’s Southern Style BBQ", "s", "BBQ", "", 0, "Metro East", "Godfrey, 2716 Grovelin Ave", 38.93, -90.192, "Dry-rubbed meats slow-cooked over hickory.", "https://carversbbq.com/"],
+["The Loading Dock", "s", "Seafood", "", 0, "Metro East", "Grafton, 401 E Front St", 38.968, -90.425, "Riverfront spot known for Dock Salsa and fish tacos.", "http://graftonloadingdock.com"],
+["Grafton Oyster Bar", "s", "Seafood", "", 0, "Metro East", "Grafton, 300 W Main St", 38.97, -90.435, "Oysters and seafood by the river.", "http://www.graftonoysterbar.com"],
+["Beasley Fish Stand", "s", "Fish stand", "", 0, "Metro East", "Grafton, 1512 W Main St", 38.9755, -90.45, "Fresh river-caught buffalo fish and catfish.", "http://beasleyfish.com/index.html"],
+["Hawg Pit BBQ", "s", "BBQ", "", 0, "Metro East", "Grafton, 821 W Main St", 38.9725, -90.441, "Small-town BBQ on the Great River Road.", ""],
+["Grafton Fudge & Ice Cream", "s", "Fudge & ice cream", "sweet", 0, "Metro East", "Grafton, 321 E Main St", 38.969, -90.427, "Fudge and ice cream on Main Street.", ""],
+["Lighthouse Coffee Grafton", "s", "Coffee", "drink", 0, "Metro East", "Grafton, 217 E Main St", 38.9692, -90.4285, "Coffee shop in downtown Grafton.", "https://lighthousecoffeegrafton.com/"],
+["Cowan’s Restaurant", "s", "American", "", 0, "Franklin Co.", "Washington, 116 W Front St", 38.5612, -91.013, "Fried chicken, steaks, meatloaf and homemade pies.", ""],
+["Undergrounds Espresso Bar", "s", "Coffee", "drink", 0, "Franklin Co.", "Washington, 120 W Front St", 38.5613, -91.0133, "Espresso, pastries and occasional open mic nights.", ""],
+["The Washington Coffee Shop", "s", "Coffee & breakfast", "drink", 0, "Franklin Co.", "Washington, 2 E 5th St", 38.5575, -91.011, "Homemade muffins and scones, plus all-day breakfast.", ""],
+["Sushi Neko", "s", "Sushi", "", 0, "Franklin Co.", "Washington, 929 Washington Square", 38.547, -91.004, "Sushi and specialty rolls, with vegetarian options.", ""],
+["White Rose Cafe", "s", "Cafe", "", 0, "Franklin Co.", "Union, 208 E Main St", 38.4405, -91.006, "Well-loved small-town café.", ""],
+["Junie Moon Cafe", "s", "Family-style", "", 0, "Franklin Co.", "Union, 340 US-50", 38.447, -91.01, "Family-style café.", ""],
+["Yamato Sushi Steak House", "s", "Japanese", "", 0, "Franklin Co.", "Union, 710 US-50 W", 38.448, -91.02, "Sushi and hibachi.", ""],
+["Johnny’s Restaurant", "s", "Italian", "", 0, "Franklin Co.", "Union, 1298 Hwy 47", 38.43, -90.995, "Italian food in Union.", ""],
+["Lala’s Roast & Bistro", "s", "Cafe", "", 0, "Jefferson Co.", "Hillsboro, 10632 Business 21", 38.242, -90.562, "Small café and coffee roaster.", ""],
+["Taco Tequila Bar", "s", "Mexican", "", 0, "Jefferson Co.", "Hillsboro, 10814 Business 21", 38.244, -90.561, "Tacos and tequila.", ""],
+["Siam Express", "s", "Thai & Chinese", "", 0, "Jefferson Co.", "Hillsboro, 10308 Business 21", 38.238, -90.564, "Quick Asian spot on Business 21.", ""],
+["WattleHaus Pretzels", "s", "Pretzels", "sweet", 0, "Jefferson Co.", "Hillsboro, 10109 State Rd BB", 38.235, -90.57, "Soft pretzel shop.", ""],
+["Wild Sun Winery and Brewery", "s", "Winery", "drink", 0, "Jefferson Co.", "Hillsboro, 4830 Pioneer Rd", 38.21, -90.54, "Winery and brewery in the hills, with food.", ""],
+["The Old House Steakhouse", "s", "Steakhouse", "", 0, "Jefferson Co.", "Kimmswick, 6035 2nd St", 38.366, -90.363, "Steaks and seafood in a log house from around 1770.", ""]
 ];
 E.forEach((r,i)=>D.push({id:24+i,n:r[0],k:r[1]=="t"?"truck":"shop",c:r[2],s:r[3],f:r[4],nw:0,a:r[5],h:r[6],la:r[7],ln:r[8],t:r[9],w:r[10]||"",ff:r[11]||"",m:[]}));
 // verified links. mu = a menu on the place's own website; ord = an ordering site's menu
@@ -521,7 +612,7 @@ const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MON=["Jan","Feb","Mar","A
 const KINDS={all:"All",truck:"Trucks",fam:"Family-owned",sweet:"Sweets",drink:"Drinks",nw:"New"},TABS={x:"Explore",m:"Map",t:"Trucks",k:"Track",l:"My list"};
 const CU=[...new Set(D.map(d=>d.c))].sort();
 // world food groups, matched from each place's cuisine
-const NATS=[["Mexican",d=>/mexican|neveria/i.test(d.c)||d.c=="Tacos"||/taqueria/i.test(d.n)],["Italian",d=>/italian|^pizza|pizza &|wood-fired pizza|pasta|sicilian|calzone/i.test(d.c)],["Chinese",d=>/chinese|dim sum|szechuan|hot pot|dumpling/i.test(d.c)],["Japanese",d=>/japanese|sushi|ramen/i.test(d.c)],["Korean",d=>/korean|kalbi/i.test(d.c)],["Vietnamese",d=>/vietnamese/i.test(d.c)],["Thai",d=>/thai/i.test(d.c)],["Filipino",d=>/filipino/i.test(d.c)],["South Asian & Afghan",d=>/indian|nepal|pakistani|afghan/i.test(d.c)],["Middle Eastern & Mediterranean",d=>/lebanese|syrian|turkish|mediterranean|gyro|greek/i.test(d.c)],["Balkan",d=>/balkan/i.test(d.c)],["German",d=>/german/i.test(d.c)],["French",d=>/french|crepe/i.test(d.c)],["Cuban & Latin American",d=>/cuban|chilean|colombian/i.test(d.c)],["West African",d=>/african/i.test(d.c)],["Hawaiian",d=>/hawaiian|poke/i.test(d.c)],["Cajun & Creole",d=>/cajun|creole/i.test(d.c)],["Pan-Asian & fusion",d=>/asian/i.test(d.c)],["Czech",d=>/kolach/i.test(d.c)]];
+const NATS=[["Mexican",d=>/mexican|neveria/i.test(d.c)||d.c=="Tacos"||/taqueria/i.test(d.n)],["Italian",d=>/italian|^pizza|pizza &|wood-fired pizza|pasta|sicilian|calzone/i.test(d.c)],["Chinese",d=>/chinese|dim sum|szechuan|hot pot|dumpling/i.test(d.c)],["Japanese",d=>/japanese|sushi|ramen/i.test(d.c)],["Korean",d=>/korean|kalbi/i.test(d.c)],["Vietnamese",d=>/vietnamese/i.test(d.c)],["Thai",d=>/thai/i.test(d.c)],["Filipino",d=>/filipino/i.test(d.c)],["South Asian & Afghan",d=>/indian|nepal|pakistani|afghan/i.test(d.c)],["Middle Eastern & Mediterranean",d=>/lebanese|syrian|turkish|mediterranean|gyro|greek/i.test(d.c)],["Balkan",d=>/balkan/i.test(d.c)],["German",d=>/german/i.test(d.c)],["French",d=>/french|crepe/i.test(d.c)],["Cuban & Latin American",d=>/cuban|chilean|colombian|peruvian/i.test(d.c)],["West African",d=>/african/i.test(d.c)],["Hawaiian",d=>/hawaiian|poke|polynesian/i.test(d.c)],["Cajun & Creole",d=>/cajun|creole/i.test(d.c)],["Pan-Asian & fusion",d=>/asian/i.test(d.c)],["Czech",d=>/kolach/i.test(d.c)]];
 D.forEach(d=>{d.nt=NATS.filter(x=>x[1](d)).map(x=>x[0]);if(!d.nt.length&&/american|bbq|burger|diner|steak|comfort|southern|soul|hot dog|wings|chicken|deli|sandwich|brewpub|tavern|pub|bar & grill|turkey|breakfast|brunch|drive|seafood|family restaurant|fine dining/i.test(d.c))d.nt=["American"]});
 const NATN=[...NATS.map(x=>x[0]),"American"].map(n=>[n,D.filter(d=>d.nt.includes(n)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
 const pad=n=>String(n).padStart(2,"0"),now=new Date(),TODAY=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
@@ -644,47 +735,81 @@ const RM=matchMedia("(prefers-reduced-motion: reduce)");
 function mapView(){
 return zipBar()+`<div class="chips"><button class="chip" aria-pressed="${!!S.lp}" onclick="S.lp=S.lp?0:1;drawMap();this.setAttribute('aria-pressed',!!S.lp)">Places</button><button class="chip" aria-pressed="${!!S.ls}" onclick="S.ls=S.ls?0:1;drawMap();this.setAttribute('aria-pressed',!!S.ls)">Truck stops this week (${UP.length})</button><button class="chip" onclick="go('city')">City</button><button class="chip" onclick="go('wide')">60 miles</button></div>
 ${GL?`<div class="mapc" id="mlslot"></div>`:`<div class="mapc"><svg id="mp" role="img" aria-label="Map of food places and truck stops around St. Louis"></svg><div class="mbt"><button aria-label="Zoom in" onclick="zm(1/1.8)">+</button><button aria-label="Zoom out" onclick="zm(1.8)">−</button></div></div>`}
-<div class="key"><span><i class="dot" style="background:var(--dot)"></i>Restaurant</span><span><i class="dot" style="background:var(--sw)"></i>Sweets & drinks</span><span><i class="dot sq" style="background:var(--acc)"></i>Truck stop this week</span>${HOME?`<span><i class="dot" style="background:#2A7DE1"></i>Your ZIP</span>`:""}</div>
-<p class="legend">${GL?"Drag to move, pinch or use + and − to zoom. Tap a dot to see the place; zoom in to see names. Pins are close to each place but may be off by a block or two.":"Drag to move, pinch or use + and − to zoom. Tap a dot to see the place. Where spots crowd together, dots spread out a little so each one can be tapped. Rivers, highways and main roads are drawn from their real routes but simplified; places and ZIPs are approximate."}</p><div class="card near" id="near"></div>${filters()}<div id="mdet"></div>`}
+<div class="key">${["r","t","w","c"].map(c=>`<span><svg class="ki" viewBox="-12 -12 24 24" aria-hidden="true"><circle r="11.5" style="fill:${CVAR[c]}"/><g transform="scale(.66)">${DEFG(c)}</g></svg>${CNAME[c]}</span>`).join("")}<span><i class="dot" style="background:#F3F4F6;width:16px;height:16px;border-color:#121417"></i>Several spots (tap to zoom)</span><span><i class="dot sq" style="background:var(--acc)"></i>Truck stop this week</span>${HOME?`<span><i class="dot" style="background:#2A7DE1"></i>Your ZIP</span>`:""}</div>
+<p class="legend">Drag to move, pinch or use + and − to zoom. Tap an icon to see the place. Near downtown, spots within 2 miles of each other join into a white bubble with a count; tap it to zoom in.${GL?" Zoom in to see names. Pins are close to each place but may be off by a block or two.":" Rivers, highways and main roads are drawn from their real routes but simplified; places and ZIPs are approximate."}</p><div class="card near" id="near"></div>${filters()}<div id="mdet"></div>`}
 let BW=0,rb=0,raf=0,MKS=[];
+const CAT=d=>d.k=="truck"?"t":d.s=="sweet"?"w":d.s=="drink"?"c":"r";
+const CCOL={r:"#5CC8FF",t:"#7BE495",w:"#FF8AD8",c:"#C9A2FF"},CVAR={r:"var(--dot)",t:"var(--trk)",w:"var(--sw)",c:"var(--drk)"};
+const CNAME={r:"Restaurant",t:"Food truck",w:"Sweets",c:"Drinks"};
+// glyphs drawn in a 24 x 24 box centred on 0,0 (stroke paths, plus a filled part)
+const GLY={r:["M-4.5 -8v5.5a2.2 2.2 0 0 0 4.4 0V-8M-2.3 -2.5V8M4.5 -8c-1.8 1.6-2.4 4.6-2.4 8h2.4v8",""],
+t:["M-9 -5h10v9h-10zM1 -2h4.5l3.5 3.5V4H1",""],
+w:["M-5.5 1.5l1.6 7h7.8l1.6-7","M-7 1.5a7 5.6 0 0 1 14 0z"],
+c:["M-6.5 -3h10v5.5a4.5 4.5 0 0 1-4.5 4.5h-1a4.5 4.5 0 0 1-4.5-4.5zM3.5 -1h1.6a2.3 2.3 0 0 1 0 4.6H3M-3.5 -9v2.5M-0.5 -9v2.5",""]};
+const WHEELS="M-6 6.2a1.9 1.9 0 1 0 0.01 0zM4.5 6.2a1.9 1.9 0 1 0 0.01 0z";
+const DTC=[38.627,-90.199],DTR=4,GRP=2;
+function dtGroups(list){const pts=list.filter(d=>d.la!=null&&Math.hypot((d.la-DTC[0])*KY,(d.ln-DTC[1])*KX)<=DTR).map(d=>({d,p:pr(d.la,d.ln)}));
+pts.sort((a,b)=>Math.hypot(a.p[0],a.p[1])-Math.hypot(b.p[0],b.p[1]));const used=new Set(),G=[];
+for(const a of pts){if(used.has(a.d.id))continue;const m=pts.filter(b=>!used.has(b.d.id)&&Math.hypot(b.p[0]-a.p[0],b.p[1]-a.p[1])<=GRP);if(m.length<2)continue;m.forEach(b=>used.add(b.d.id));
+const cx=m.reduce((t,b)=>t+b.p[0],0)/m.length,cy=m.reduce((t,b)=>t+b.p[1],0)/m.length,sp=Math.max(...m.map(b=>Math.hypot(b.p[0]-cx,b.p[1]-cy)));G.push({ids:m.map(b=>b.d.id),x:cx,y:cy,sp})}
+return{G,used}}
+const GW=9;
 const GL=(()=>{try{const c=document.createElement("canvas");return !!(window.maplibregl&&(c.getContext("webgl2")||c.getContext("webgl")))}catch(e){return false}})();
-let ML=null,MLD=null,VL="",MLfb=0;
+let ML=null,MLD=null,VL="",MLfb=0,ZT=12;
 const unpr=(x,y)=>[x/KX+O.ln,O.la-y/KY];
 const mW=()=>(MLD&&MLD.clientWidth)||360;
 const w2z=(w,lat)=>Math.min(18,Math.max(5,Math.log2(156543.03*Math.cos(lat*Math.PI/180)*mW()/(w*1609.34))));
 const z2w=(z,lat)=>156543.03*Math.cos(lat*Math.PI/180)*mW()/(Math.pow(2,z)*1609.34);
 const onML=()=>!!(ML&&$("#mlslot"));
+const PR=2;
+function cimg(sz,draw){const c=document.createElement("canvas");c.width=c.height=sz*PR;const x=c.getContext("2d");x.scale(PR,PR);draw(x,sz);return x.getImageData(0,0,sz*PR,sz*PR)}
+function iconImg(cg){return cimg(28,(x,s)=>{const m=s/2;x.beginPath();x.arc(m,m,12.5,0,7);x.fillStyle=CCOL[cg];x.fill();x.lineWidth=1.8;x.strokeStyle="#121417";x.stroke();
+x.save();x.translate(m,m);x.scale(.68,.68);x.lineWidth=2.1/.68*.68*1.45;x.lineCap="round";x.lineJoin="round";x.strokeStyle="#121417";x.fillStyle="#121417";x.stroke(new Path2D(GLY[cg][0]));if(GLY[cg][1])x.fill(new Path2D(GLY[cg][1]));if(cg=="t")x.fill(new Path2D(WHEELS));x.restore()})}
+function stopImg(){return cimg(26,(x,s)=>{const m=s/2;x.translate(m,m);x.rotate(Math.PI/4);x.beginPath();x.roundRect?x.roundRect(-8,-8,16,16,3):x.rect(-8,-8,16,16);x.fillStyle="#FF4B4B";x.fill();x.lineWidth=2;x.strokeStyle="#fff";x.stroke()})}
+function grpImg(n){const r=n>9?17:15,sz=(r+7)*2;return cimg(sz,(x,s)=>{const m=s/2;x.beginPath();x.arc(m,m,r+5,0,7);x.fillStyle="rgba(243,244,246,.22)";x.fill();x.beginPath();x.arc(m,m,r,0,7);x.fillStyle="#F3F4F6";x.fill();x.lineWidth=2;x.strokeStyle="#121417";x.stroke();
+x.fillStyle="#121417";x.font="800 14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(String(n),m,m+.5)})}
 function mlMount(){const slot=$("#mlslot");if(!slot)return;
-if(!MLD){MLD=document.createElement("div");MLD.id="ml";slot.appendChild(MLD);const c=unpr(V.x,V.y);
+if(!MLD){MLD=document.createElement("div");MLD.id="ml";slot.appendChild(MLD);const c=unpr(V.x,V.y);ZT=w2z(GW,38.63);
 ML=new maplibregl.Map({container:MLD,style:"https://tiles.openfreemap.org/styles/dark",center:c,zoom:w2z(V.w,c[1]),attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false});
 ML.touchZoomRotate.disableRotation();ML.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
 const fb=()=>{if(!MLfb){MLfb=1;ML.setStyle("https://tiles.openfreemap.org/styles/liberty")}};
 const tm=setTimeout(()=>{if(!ML.isStyleLoaded())fb()},8000);
-ML.on("error",e=>{if(!ML.isStyleLoaded()&&!ML.getSource("places"))fb()});
+ML.on("error",()=>{if(!ML.isStyleLoaded()&&!ML.getSource("places"))fb()});
 ML.on("style.load",()=>{clearTimeout(tm);mlLayers()});
+ML.on("styleimagemissing",e=>{const id=e.id;if(/^grp-\d+$/.test(id)&&!ML.hasImage(id))ML.addImage(id,grpImg(+id.slice(4)),{pixelRatio:PR})});
 ML.on("moveend",()=>{const c=ML.getCenter(),p=pr(c.lat,c.lng);V={x:p[0],y:p[1],w:z2w(ML.getZoom(),c.lat)};VL=JSON.stringify(V);nearList()});
-ML.on("click",e=>{const b=[[e.point.x-14,e.point.y-14],[e.point.x+14,e.point.y+14]];const L2=["places-c","stops-c"].filter(l=>ML.getLayer(l));if(!L2.length)return;
-const seen=new Set(),f=ML.queryRenderedFeatures(b,{layers:L2}).map(x=>x.layer.id=="places-c"?{t:"p",id:x.properties.id}:{t:"s",i:x.properties.i}).filter(q=>{const k=q.t+(q.id??q.i);if(seen.has(k))return false;seen.add(k);return true});
+const HL=["grp","places-i","places-g","stops-c"];
+ML.on("click",e=>{const b=[[e.point.x-14,e.point.y-14],[e.point.x+14,e.point.y+14]];const L2=HL.filter(l=>ML.getLayer(l));if(!L2.length)return;
+const F=ML.queryRenderedFeatures(b,{layers:L2});const g=F.find(x=>x.layer.id=="grp");
+if(g){const q=g.properties;flyTo({x:q.x,y:q.y,w:Math.min(GW-1,Math.max(2.4,q.sp*2.6+1.2))},600);return}
+const seen=new Set(),f=F.map(x=>x.layer.id=="stops-c"?{t:"s",i:x.properties.i}:{t:"p",id:x.properties.id}).filter(q=>{const k=q.t+(q.id??q.i);if(seen.has(k))return false;seen.add(k);return true});
 if(!f.length)return;S.sel=f.length>1&&ML.getZoom()<17?{t:"m",l:f.slice(0,12)}:f[0];mlSync();detail();const m=$("#mdet");if(m)m.scrollIntoView({block:"nearest",behavior:RM.matches?"auto":"smooth"})});
-["places-c","stops-c"].forEach(l=>{ML.on("mouseenter",l,()=>ML.getCanvas().style.cursor="pointer");ML.on("mouseleave",l,()=>ML.getCanvas().style.cursor="")});
+HL.forEach(l=>{ML.on("mouseenter",l,()=>ML.getCanvas().style.cursor="pointer");ML.on("mouseleave",l,()=>ML.getCanvas().style.cursor="")});
 VL=JSON.stringify(V)}
 else{slot.appendChild(MLD);ML.resize();if(JSON.stringify(V)!==VL){const c=unpr(V.x,V.y);ML.jumpTo({center:c,zoom:w2z(V.w,c[1])});VL=JSON.stringify(V)}}}
 const FC=f=>({type:"FeatureCollection",features:f});
 const PT=(ln,la,pp)=>({type:"Feature",geometry:{type:"Point",coordinates:[ln,la]},properties:pp});
-function mlLayers(){const e=FC([]);["places","stops","sel","home"].forEach(n=>{if(!ML.getSource(n))ML.addSource(n,{type:"geojson",data:e})});
+function mlLayers(){const e=FC([]);["places","stops","sel","home","groups"].forEach(n=>{if(!ML.getSource(n))ML.addSource(n,{type:"geojson",data:e})});
+["r","t","w","c"].forEach(c=>{if(!ML.hasImage("i-"+c))ML.addImage("i-"+c,iconImg(c),{pixelRatio:PR})});if(!ML.hasImage("stop"))ML.addImage("stop",stopImg(),{pixelRatio:PR});
 const add=l=>{if(!ML.getLayer(l.id))ML.addLayer(l)};
+const sym=(id,filter,extra)=>Object.assign({id,type:"symbol",source:"places",filter,layout:{"icon-image":["concat","i-",["get","c"]],"icon-size":["interpolate",["linear"],["zoom"],8,.5,11,.75,13,1],"icon-allow-overlap":true,"icon-ignore-placement":true,
+"text-field":["step",["zoom"],"",13,["get","n"]],"text-font":["Noto Sans Regular"],"text-size":12,"text-offset":[0,1.35],"text-anchor":"top","text-optional":true,"text-max-width":9},paint:{"text-color":"#F3F4F6","text-halo-color":"#18191C","text-halo-width":1.6}},extra||{});
 add({id:"home-c",type:"circle",source:"home",paint:{"circle-radius":9,"circle-color":"#2A7DE1","circle-stroke-color":"#fff","circle-stroke-width":3}});
-add({id:"places-c",type:"circle",source:"places",paint:{"circle-radius":["interpolate",["linear"],["zoom"],8,3.5,12,5.5,15,8],"circle-color":["case",["==",["get","s"],1],"#FF8AD8","#5CC8FF"],"circle-stroke-color":"#121417","circle-stroke-width":1.5}});
-add({id:"stops-c",type:"circle",source:"stops",paint:{"circle-radius":["interpolate",["linear"],["zoom"],8,5,13,8],"circle-color":"#FF4B4B","circle-stroke-color":"#fff","circle-stroke-width":2}});
-add({id:"sel-c",type:"circle",source:"sel",paint:{"circle-radius":13,"circle-color":"rgba(0,0,0,0)","circle-stroke-color":"#FF4B4B","circle-stroke-width":3}});
-add({id:"places-l",type:"symbol",source:"places",minzoom:13,layout:{"text-field":["get","n"],"text-font":["Noto Sans Regular"],"text-size":12,"text-offset":[0,1.1],"text-anchor":"top","text-optional":true,"text-max-width":9},paint:{"text-color":"#F3F4F6","text-halo-color":"#18191C","text-halo-width":1.6}});
-add({id:"stops-l",type:"symbol",source:"stops",minzoom:12,layout:{"text-field":["get","n"],"text-font":["Noto Sans Regular"],"text-size":12,"text-offset":[0,1.2],"text-anchor":"top","text-optional":true,"text-max-width":9},paint:{"text-color":"#FFB3B3","text-halo-color":"#18191C","text-halo-width":1.6}});
+add({id:"sel-c",type:"circle",source:"sel",paint:{"circle-radius":19,"circle-color":"rgba(255,75,75,.18)","circle-stroke-color":"#FF4B4B","circle-stroke-width":3}});
+add(sym("places-i",["==",["get","g"],0]));
+add(sym("places-g",["==",["get","g"],1],{minzoom:ZT}));
+add({id:"stops-c",type:"symbol",source:"stops",layout:{"icon-image":"stop","icon-size":["interpolate",["linear"],["zoom"],8,.75,13,1],"icon-allow-overlap":true,"icon-ignore-placement":true,
+"text-field":["step",["zoom"],"",12,["get","n"]],"text-font":["Noto Sans Regular"],"text-size":12,"text-offset":[0,1.2],"text-anchor":"top","text-optional":true,"text-max-width":9},paint:{"text-color":"#FFB3B3","text-halo-color":"#18191C","text-halo-width":1.6}});
+add({id:"grp",type:"symbol",source:"groups",maxzoom:ZT,layout:{"icon-image":["concat","grp-",["to-string",["get","n"]]],"icon-allow-overlap":true,"icon-ignore-placement":true}});
 mlSync()}
 function mlSync(){if(!ML||!ML.getSource("places"))return;const s=S.sel||{};
-ML.getSource("places").setData(FC(S.lp?D.filter(x=>x.la!=null&&ok(x)).map(x=>PT(x.ln,x.la,{id:x.id,n:x.n,s:x.s?1:0})):[]));
+const vis=S.lp?D.filter(x=>x.la!=null&&ok(x)):[],gr=dtGroups(vis.filter(x=>!(s.t=="p"&&s.id==x.id)));
+ML.getSource("places").setData(FC(vis.map(x=>PT(x.ln,x.la,{id:x.id,n:x.n,c:CAT(x),g:gr.used.has(x.id)?1:0}))));
+ML.getSource("groups").setData(FC(gr.G.map(g=>{const c=unpr(g.x,g.y);return PT(c[0],c[1],{n:g.ids.length,x:g.x,y:g.y,sp:g.sp})})));
 const seen=new Set();ML.getSource("stops").setData(FC(S.ls?UP.filter(u=>{const k=u.la+","+u.ln;if(seen.has(k))return false;seen.add(k);return true}).map(u=>PT(u.ln,u.la,{i:u.i,n:u.pl})):[]));
 let sp=[];if(s.t=="p"){const d=D.find(x=>x.id==s.id);if(d&&d.la!=null)sp=[PT(d.ln,d.la,{})]}else if(s.t=="s"&&STOPS[s.i])sp=[PT(STOPS[s.i][6],STOPS[s.i][5],{})];
 ML.getSource("sel").setData(FC(sp));ML.getSource("home").setData(FC(HOME?[PT(HOME.ln,HOME.la,{})]:[]))}
+
 const cw=w=>Math.min(180,Math.max(1.2,w));
 function dims(){const svg=$("#mp");if(!svg)return null;const W=svg.clientWidth||360,H=svg.clientHeight||W*1.25;return{svg,W,H,k:V.w/W,h:V.w*H/W}}
 function setVB(){const d=dims();if(d)d.svg.setAttribute("viewBox",[V.x-V.w/2,V.y-d.h/2,V.w,d.h].map(v=>v.toFixed(3)).join(" "))}
@@ -721,39 +846,43 @@ TOWNS.forEach(t=>{if(V.w>100&&!WIDE.has(t[0]))return;if(V.w>70&&!MAJOR.has(t[0])
 // markers: small dots, nudged apart where they crowd
 const sel=S.sel||{},wide=V.w>60;let mk="",top="";
 const selKey=sel.t=="s"&&STOPS[sel.i]?STOPS[sel.i][5]+","+STOPS[sel.i][6]:"";
-const items=[];
-if(S.lp)D.filter(x=>x.la!=null&&ok(x)).forEach(x=>items.push({t:"p",d:x,p:pr(x.la,x.ln),on:sel.t=="p"&&sel.id==x.id}));
+const items=[],vis=S.lp?D.filter(x=>x.la!=null&&ok(x)):[],gr=V.w>GW?dtGroups(vis.filter(x=>!(sel.t=="p"&&sel.id==x.id))):{G:[],used:new Set()};
+vis.forEach(x=>{if(!gr.used.has(x.id))items.push({t:"p",d:x,p:pr(x.la,x.ln),on:sel.t=="p"&&sel.id==x.id})});
 if(S.ls){const seen=new Set();UP.forEach(u=>{const key=u.la+","+u.ln;if(seen.has(key))return;seen.add(key);items.push({t:"s",u,p:pr(u.la,u.ln),on:key==selKey})})}
 const P=items.filter(it=>!it.on).map(it=>({it,ox:it.p[0]/k,oy:it.p[1]/k,x:it.p[0]/k,y:it.p[1]/k}));
-const gap=wide?8:13,cap=wide?10:22;
+const ic=V.w<=30,gap=wide?8:ic?21:13,cap=wide?10:ic?26:22;
 for(let n=0;n<6;n++){for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){let dx=P[j].x-P[i].x,dy=P[j].y-P[i].y,dd=Math.hypot(dx,dy);if(dd>=gap)continue;if(dd<.01){dx=Math.cos(i*2.4+j);dy=Math.sin(i*2.4+j);dd=1}const f=(gap-dd)/2/dd;P[i].x-=dx*f;P[i].y-=dy*f;P[j].x+=dx*f;P[j].y+=dy*f}
 P.forEach(q=>{const ex=q.x-q.ox,ey=q.y-q.oy,e=Math.hypot(ex,ey);if(e>cap){q.x=q.ox+ex*cap/e;q.y=q.oy+ey*cap/e}})}
-MKS=[];const r0=wide?4.5:6;
+MKS=[];const r0=wide?4.5:ic?11:6;
+let gm="";gr.G.forEach(g=>{const x=g.x,y=g.y,n=g.ids.length,r=n>9?17:15;MKS.push({t:"g",x,y,g});ob(x,y,-r-2,-r-2,r+2,r+2);
+gm+=`<circle cx="${x}" cy="${y}" r="${(r+5)*k}" style="fill:#F3F4F6;opacity:.22"/><circle cx="${x}" cy="${y}" r="${r*k}" style="fill:#F3F4F6;stroke:#121417" stroke-width="2"${NS}/><text x="${x}" y="${y+5*k}" font-size="${14*k}" text-anchor="middle" style="fill:#121417;font-weight:800">${n}</text>`});
 P.sort((a,b)=>(a.it.t=="s")-(b.it.t=="s")).forEach(q=>{const x=q.x*k,y=q.y*k,it=q.it;
-if(it.t=="p"){MKS.push({t:"p",id:it.d.id,x,y});ob(x,y,-r0-1,-r0-1,r0+1,r0+1);o+=`<circle cx="${x}" cy="${y}" r="${r0*k}" style="fill:${it.d.s?"var(--sw)":"var(--dot)"};stroke:var(--roadc)" stroke-width="1.6"${NS}/>`;
+if(it.t=="p"){MKS.push({t:"p",id:it.d.id,x,y});ob(x,y,-r0-1,-r0-1,r0+1,r0+1);const cg=CAT(it.d);o+=`<circle cx="${x}" cy="${y}" r="${r0*k}" style="fill:${CVAR[cg]};stroke:var(--roadc)" stroke-width="1.6"${NS}/>`+(ic?`<use href="#g${cg}" transform="translate(${x} ${y}) scale(${(k*.66).toFixed(4)})"/>`:"");
 lab(x,y,esc(it.d.n),12,"",5,[[r0+4,4,"start"],[-r0-4,4,"end"],[0,-r0-5,"middle"],[0,r0+13,"middle"]],.58,V.w>=7)}
 else{const r=wide?4:r0+1;MKS.push({t:"s",i:it.u.i,x,y});ob(x,y,-r*1.5,-r*1.5,r*1.5,r*1.5);mk+=`${wide?"":`<circle class="pulse" cx="${x}" cy="${y}" r="${r*k}" style="fill:none;stroke:var(--acc)" stroke-width="2.5"${NS}/>`}<rect x="${x-r*k}" y="${y-r*k}" width="${2*r*k}" height="${2*r*k}" rx="${2*k}" transform="rotate(45 ${x} ${y})" style="fill:var(--acc);stroke:var(--accink)" stroke-width="1.5"${NS}/>`;
 lab(x,y,esc(it.u.pl),12,"",6,[[r*1.5+4,4,"start"],[-r*1.5-4,4,"end"],[0,-r*1.5-4,"middle"]],.58,V.w>=7)}});
 items.filter(it=>it.on).forEach(it=>{const x=it.p[0],y=it.p[1];
-if(it.t=="p"){MKS.push({t:"p",id:it.d.id,x,y:y-12*k});ob(x,y,-11,-31,11,1);lab(x,y,esc(it.d.n),13,"font-weight:700",10,[[13,-15,"start"],[-13,-15,"end"],[0,15,"middle"]],.62);top+=pin(x,y,k,it.d.s?"var(--sw)":"var(--dot)",1)}
+if(it.t=="p"){MKS.push({t:"p",id:it.d.id,x,y:y-12*k});ob(x,y,-11,-31,11,1);lab(x,y,esc(it.d.n),13,"font-weight:700",10,[[13,-15,"start"],[-13,-15,"end"],[0,15,"middle"]],.62);top+=pin(x,y,k,CVAR[CAT(it.d)],1)}
 else{const r=10;MKS.push({t:"s",i:it.u.i,x,y});ob(x,y,-14,-14,14,14);lab(x,y,esc(it.u.pl),13,"font-weight:700",10,[[18,4,"start"],[-18,4,"end"],[0,-18,"middle"]],.62);top+=`<rect x="${x-r*k}" y="${y-r*k}" width="${2*r*k}" height="${2*r*k}" rx="${3*k}" transform="rotate(45 ${x} ${y})" style="fill:var(--acc);stroke:var(--ink)" stroke-width="3"${NS}/>`}});
 if(HOME){const h=pr(HOME.la,HOME.ln);ob(h[0],h[1],-10,-10,10,10);lab(h[0],h[1],"Your ZIP",12,"font-weight:700;fill:#2A7DE1",9,[[12,4,"start"],[-12,4,"end"],[0,-13,"middle"]],.62);top+=`<circle class="pulse" cx="${h[0]}" cy="${h[1]}" r="${8*k}" style="fill:none;stroke:#2A7DE1" stroke-width="2.5"${NS}/><circle cx="${h[0]}" cy="${h[1]}" r="${8*k}" style="fill:#2A7DE1;stroke:#fff" stroke-width="3"${NS}/>`}
-mk+=top;
+mk+=gm+top;
 // labels: highest priority first, skipped if they would overlap anything
 let lb="";const PL=[];LQ.sort((a,b)=>b.pri-a.pri).forEach(l=>{const bx=l.x/k,by=l.y/k,w=l.t.replace(/&[a-z#0-9]+;/g,"x").length*l.sz*l.wf+4;
 for(const c of l.cand){const x=bx+c[0],y=by+c[1],x1=c[2]=="end"?x-w:c[2]=="middle"?x-w/2:x,r=[x1-2,y-l.sz,x1+w+2,y+3];
 if((l.pri>=9?PL:obs).some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))continue;obs.push(r);PL.push(r);
 lb+=`<text class="pl" x="${(x*k).toFixed(3)}" y="${(y*k).toFixed(3)}" font-size="${(l.sz*k).toFixed(3)}" stroke-width="${(3.5*k).toFixed(3)}" text-anchor="${c[2]}" style="${l.st}">${l.t}</text>`;break}});
-d.svg.innerHTML=o+mk+lb;nearList()}
+d.svg.innerHTML=DEFS+o+mk+lb;nearList()}
+const DEFG=c=>`<path d="${GLY[c][0]}" style="fill:none;stroke:#121417;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round"/>${GLY[c][1]?`<path d="${GLY[c][1]}" style="fill:#121417"/>`:""}${c=="t"?`<path d="${WHEELS}" style="fill:#121417;stroke:#121417;stroke-width:1"/>`:""}`;
+const DEFS="<defs>"+Object.keys(GLY).map(c=>`<g id="g${c}"><path d="${GLY[c][0]}" style="fill:none;stroke:#121417;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round"/>${GLY[c][1]?`<path d="${GLY[c][1]}" style="fill:#121417"/>`:""}${c=="t"?`<path d="${WHEELS}" style="fill:#121417;stroke:#121417;stroke-width:1"/>`:""}</g>`).join("")+"</defs>";
 function nearList(){const el=$("#near");if(!el)return;const c=HOME?pr(HOME.la,HOME.ln):[V.x,V.y];
 const L=D.filter(x=>x.la!=null&&ok(x)).map(x=>{const p=pr(x.la,x.ln);return{x,dd:Math.hypot(p[0]-c[0],p[1]-c[1])}}).sort((a,b)=>a.dd-b.dd).slice(0,6);
-el.innerHTML=`<h3>${HOME?(HOME.gps?"Closest to you":"Closest to "+HOME.z+" ("+esc(HOME.n)+")"):"Closest to the middle of the map"}</h3>`+(L.length?L.map(r=>`<button class="nr" onclick="pick(${r.x.id})"><i style="background:${r.x.s?"var(--sw)":"var(--dot)"}"></i><span>${esc(r.x.n)}<small>${esc(r.x.c)} · ${esc(r.x.h)}</small></span><b>${r.dd.toFixed(r.dd<10?1:0)} mi</b></button>`).join(""):'<p class="sub">No places match these filters.</p>')}
+el.innerHTML=`<h3>${HOME?(HOME.gps?"Closest to you":"Closest to "+HOME.z+" ("+esc(HOME.n)+")"):"Closest to the middle of the map"}</h3>`+(L.length?L.map(r=>`<button class="nr" onclick="pick(${r.x.id})"><i style="background:${CVAR[CAT(r.x)]}"></i><span>${esc(r.x.n)}<small>${esc(r.x.c)} · ${esc(r.x.h)}</small></span><b>${r.dd.toFixed(r.dd<10?1:0)} mi</b></button>`).join(""):'<p class="sub">No places match these filters.</p>')}
 function pick(id){const d=D.find(x=>x.id==id);if(!d)return;S.sel={t:"p",id};const p=pr(d.la,d.ln);detail();flyTo({x:p[0],y:p[1],w:Math.min(V.w,4)},500);const m=$("#mdet");if(m)m.scrollIntoView({block:"nearest",behavior:RM.matches?"auto":"smooth"})}
 function stopsAt(i){const s=STOPS[i],key=s[5]+","+s[6];return UP.filter(u=>u.la+","+u.ln==key)}
 function detail(){
 const el=$("#mdet");if(!el)return;const s=S.sel;if(!s){el.innerHTML="";return}
 if(s.t=="p"){const d=D.find(x=>x.id==s.id);el.innerHTML=d?card(d):"";return}
-if(s.t=="m"){el.innerHTML=`<article class="card near" style="margin:12px 16px"><h3>${s.l.length} spots right here</h3>${s.l.map(q=>{if(q.t=="p"){const d=D.find(x=>x.id==q.id);return `<button class="nr" onclick="S.sel={t:'p',id:${d.id}};drawMap();detail()"><i style="background:${d.s?"var(--sw)":"var(--dot)"}"></i><span>${esc(d.n)}<small>${esc(d.c)}</small></span></button>`}const u=UP.find(x=>x.i==q.i);return `<button class="nr" onclick="S.sel={t:'s',i:${q.i}};drawMap();detail()"><i style="background:var(--acc);border-radius:2px"></i><span>${esc(u.pl)}<small>Truck stop this week</small></span></button>`}).join("")}</article>`;return}
+if(s.t=="m"){el.innerHTML=`<article class="card near" style="margin:12px 16px"><h3>${s.l.length} spots right here</h3>${s.l.map(q=>{if(q.t=="p"){const d=D.find(x=>x.id==q.id);return `<button class="nr" onclick="S.sel={t:'p',id:${d.id}};drawMap();detail()"><i style="background:${CVAR[CAT(d)]}"></i><span>${esc(d.n)}<small>${esc(d.c)}</small></span></button>`}const u=UP.find(x=>x.i==q.i);return `<button class="nr" onclick="S.sel={t:'s',i:${q.i}};drawMap();detail()"><i style="background:var(--acc);border-radius:2px"></i><span>${esc(u.pl)}<small>Truck stop this week</small></span></button>`}).join("")}</article>`;return}
 const at=stopsAt(s.i);if(!at.length){el.innerHTML="";return}
 el.innerHTML=`<article class="card"><h2>${esc(at[0].pl)}</h2><div class="sub">${esc(at[0].ad)}</div>${at.map(u=>{const d=D.find(x=>x.n==u.n);return `<div class="stop"><div><b>${esc(u.n)}</b><br><small>${fmt(u.dt)}, ${esc(u.tm)}</small></div>${d?`<button class="chip" onclick="S.sel={t:'p',id:${d.id}};detail()">See truck</button>`:""}</div>`}).join("")}${dbt(at[0].ad,"lk")}<p class="sub" style="margin:6px 0 0">Some stops are workplace lunches that may be for employees only.</p></article>`}
 let mro=null;
@@ -772,7 +901,7 @@ sched()});
 const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pn=null;
 if(moved<6&&hit&&pts.size==0){const d=dims(),mx=V.x+(hit[0]-d.W/2)*d.k,my=V.y+(hit[1]-d.H/2)*d.k;
 const near=MKS.map(m=>({m,dd:Math.hypot(m.x-mx,m.y-my)/d.k})).filter(q=>q.dd<20).sort((a,b)=>a.dd-b.dd);
-if(near.length){const close=near.filter(q=>q.dd<near[0].dd+7);S.sel=close.length>1&&V.w>3?{t:"m",l:close.map(q=>q.m)}:near[0].m.t=="p"?{t:"p",id:near[0].m.id}:{t:"s",i:near[0].m.i};drawMap();detail();const m=$("#mdet");if(m)m.scrollIntoView({block:"nearest",behavior:RM.matches?"auto":"smooth"})}}hit=null};
+if(near.length&&near[0].m.t=="g"){const g=near[0].m.g;flyTo({x:g.x,y:g.y,w:Math.min(GW-1,Math.max(2.4,g.sp*2.6+1.2))},600)}else if(near.length){const close=near.filter(q=>q.dd<near[0].dd+7&&q.m.t!="g");S.sel=close.length>1&&V.w>3?{t:"m",l:close.map(q=>q.m)}:near[0].m.t=="p"?{t:"p",id:near[0].m.id}:{t:"s",i:near[0].m.i};drawMap();detail();const m=$("#mdet");if(m)m.scrollIntoView({block:"nearest",behavior:RM.matches?"auto":"smooth"})}}hit=null};
 svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
 svg.addEventListener("wheel",e=>{e.preventDefault();const r=rel(e.clientX,e.clientY);zoomAt(r[0],r[1],V.w*(e.deltaY>0?1.15:1/1.15));sched()},{passive:false})}
 // ---- trucks tab ----
@@ -798,5 +927,6 @@ if(S.v=="m"){bindMap();drawMap();detail()}}
 R();
 </script>
 
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>
