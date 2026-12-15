@@ -1,5 +1,5 @@
-// STL Bites offline support. Bump VERSION when you upload a new index.html.
-const VERSION = "stl-bites-v2";
+// STL Bites offline support. VERSION changes automatically with every build.
+const VERSION = "stl-bites-8feb611eff";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon-32.png",
   "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js", "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"];
 self.addEventListener("install", e => {

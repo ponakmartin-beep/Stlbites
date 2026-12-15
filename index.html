@@ -69,6 +69,10 @@ button.btn,button.btn.dbtn{background:none;font:600 .9rem system-ui,sans-serif;c
 .evd small{font-size:.72rem;font-weight:700;text-transform:uppercase;color:#FF8A8A}.evd b{font-size:1.15rem;line-height:1.1}
 .evd.now{background:var(--brand);border-color:var(--brand)}.evd.now small{color:#fff}.evd.now b{font-size:.78rem}
 .evd.ss{background:#26232E;border-color:#4A4060}.evd.ss small{color:#C9A2FF}.evd.pk{background:#1F2B24;border-color:#2F5A40}.evd.pk small{color:#7BE495}.evd.ss b,.evd.pk b{font-size:.95rem}
+.vgo{display:flex;align-items:center;justify-content:space-between;gap:12px;width:calc(100% - 32px);margin:12px 16px 0;padding:14px 16px;min-height:64px;border-radius:16px;border:1px solid #5A2A2E;background:linear-gradient(135deg,#3A1418,#2A1C1F);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.vgo b{display:block;font-size:1.02rem}.vgo small{display:block;color:var(--mut);font-size:.84rem;margin-top:2px}.vgo svg{flex:none;color:#FF8A8A}
+.vchips{flex-wrap:wrap;overflow:visible}
+.near .nr b{display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap}.near .nr b small{font-weight:500;color:var(--mut);font-size:.75rem}
 .tag.n{background:var(--acc);border-color:var(--acc);color:var(--accink)}
 .nt{margin:10px 0 0;font-size:.95rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .known{margin:8px 0 0;font-size:.9rem;color:var(--mut)}.known b{color:var(--ink);font-weight:600;margin-right:4px}
@@ -145,6 +149,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,
 .maplibregl-ctrl-group{background:var(--card)!important}.maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1)}
 .maplibregl-ctrl-attrib.maplibregl-compact{background:rgba(36,38,42,.9)!important;color:var(--mut)}.maplibregl-ctrl-attrib a{color:var(--mut)!important}
 body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.zip{flex-wrap:wrap}.zip input{flex:1 1 160px;min-width:0}
+.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:70;width:min(92vw,400px);display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:16px;background:#24262A;border:1px solid #5A2A2E;box-shadow:0 12px 36px rgba(0,0,0,.5);color:var(--ink)}
+.upd span{flex:1;min-width:0}.upd b{display:block}.upd small{display:block;color:var(--mut);font-size:.82rem;margin-top:2px}
+.upd button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--brand);color:var(--onb);font:700 .95rem system-ui,sans-serif;cursor:pointer}
 </style>
 </head>
 <body>
@@ -668,6 +676,11 @@ const VIEWS={city:{x:-4.5,y:-0.4,w:22},wide:{x:-4,y:0,w:132}};
 let V=Object.assign({},VIEWS.city);
 let HOME=null;try{const z=localStorage.getItem("stlzip");if(z&&ZIP[z])HOME={z,n:ZIP[z][0],la:ZIP[z][1],ln:ZIP[z][2]}}catch(e){}
 let ZMSG="";
+// Drive time shows only when the person has shared their location (HOME.gps).
+const dmin=m=>{const r=m*1.3,sp=r<2?18:r<6?25:r<15?35:48;return Math.max(2,Math.round(r/sp*60+2))};
+const mfmt=m=>m.toFixed(m<10?1:0)+" mi";
+const fmtD=m=>HOME&&HOME.gps?dmin(m)+" min · "+mfmt(m):mfmt(m);
+const wmin=m=>Math.max(1,Math.round(m*1.25*20));
 function mi(d){if(d.la==null)return null;const f=HOME||{la:38.627,ln:-90.199},a=pr(d.la,d.ln),b=pr(f.la,f.ln);return Math.hypot(a[0]-b[0],a[1]-b[1])}
 function zipBar(){return `<form class="zip" onsubmit="event.preventDefault();setZip(document.getElementById('zipin').value)"><input id="zipin" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="Your ZIP code" aria-label="Your ZIP code" value="${HOME&&!HOME.gps?HOME.z:""}"><button class="act go" type="submit">Find nearest</button>${navigator.geolocation?`<button class="act" type="button" onclick="useGPS()">Use my location</button>`:""}${HOME?`<button class="act" type="button" onclick="clearZip()">Clear</button>`:""}</form><p class="legend" id="zmsg">${ZMSG||(HOME?(HOME.gps?"Showing distances from your location.":`Showing distances from ${HOME.z} (${esc(HOME.n)}).`):"Enter a ZIP to see the places closest to you.")}</p>`}
 function setZip(z){z=(z||"").trim();if(!/^\d{5}$/.test(z)){ZMSG="Enter a 5-digit ZIP code.";R();return}
@@ -714,7 +727,7 @@ let h=`<section class="pass"><h2>Food passport</h2><p class="sub" style="margin:
 PASS.forEach(c=>{const got=c[1].filter(x=>E[x[0]]).length;h+=`<div class="cont"><h3>${esc(c[0])}</h3><span>${got} of ${c[1].length}</span></div><div class="stamps">`;
 c[1].forEach(x=>{const t=STAMPS.find(y=>y.code==x[0]),e=E[t.code];h+=stampEl(t,!!e,e&&e.dt,`onclick="S.ps=S.ps=='${t.code}'?'':'${t.code}';R()" aria-expanded="${open==t.code}" aria-label="${esc(t.name)}${e?", stamped":", not stamped yet"}"`);
 if(open==t.code){const been=t.places.filter(d=>L.been.includes(d.id)),todo=t.places.filter(d=>!L.been.includes(d.id)).sort((a,b)=>(mi(a)??1e9)-(mi(b)??1e9)).slice(0,3);
-h+=`<div class="pdet"><h4>${esc(t.name)}</h4>${been.length?`<p class="sub" style="margin:0 0 6px">You’ve been to ${been.map(d=>`<b>${esc(d.n)}</b>`).join(", ")}.</p>`:""}${todo.length?`<p class="sub" style="margin:0 0 4px">${been.length?"More to try":"Try one"}${HOME?", closest first":""}:</p>${todo.map(d=>{const m=mi(d);return `<button class="nr" onclick="${d.la!=null?`showOnMap(${d.id})`:`S.v='x';S.pick=${d.id};R();scrollTo(0,0)`}"><i style="background:${CVAR[CAT(d)]}"></i><span>${esc(d.n)}<small>${esc(d.c)} · ${esc(d.h)}</small></span>${m!=null?`<b>${m.toFixed(m<10?1:0)} mi</b>`:""}</button>`}).join("")}`:`<p class="sub" style="margin:0">You’ve tried every ${esc(t.name)} spot in the app.</p>`}</div>`}});h+=`</div>`});
+h+=`<div class="pdet"><h4>${esc(t.name)}</h4>${been.length?`<p class="sub" style="margin:0 0 6px">You’ve been to ${been.map(d=>`<b>${esc(d.n)}</b>`).join(", ")}.</p>`:""}${todo.length?`<p class="sub" style="margin:0 0 4px">${been.length?"More to try":"Try one"}${HOME?", closest first":""}:</p>${todo.map(d=>{const m=mi(d);return `<button class="nr" onclick="${d.la!=null?`showOnMap(${d.id})`:`S.v='x';S.pick=${d.id};R();scrollTo(0,0)`}"><i style="background:${CVAR[CAT(d)]}"></i><span>${esc(d.n)}<small>${esc(d.c)} · ${esc(d.h)}</small></span>${m!=null?`<b>${fmtD(m)}</b>`:""}</button>`}).join("")}`:`<p class="sub" style="margin:0">You’ve tried every ${esc(t.name)} spot in the app.</p>`}</div>`}});h+=`</div>`});
 return h+`<p class="legend" style="margin:18px 16px 8px">Stamps count places you mark Been here. American, BBQ, bakeries and other everyday spots don’t earn stamps, so the passport is about trying food from new places.</p>`}
 let TT=0;function toast(t,n){let el=$("#toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");document.body.appendChild(el)}
 el.innerHTML=stampEl(t,1,"","tabindex=\"-1\"")+`<div><b style="font-size:1.05rem">New stamp: ${esc(t.name)}</b><div class="sub" style="margin-top:2px">That’s stamp ${n} of ${STAMPS.length} in your food passport.</div></div>`;el.hidden=false;clearTimeout(TT);TT=setTimeout(()=>el.hidden=true,3800)}
@@ -744,7 +757,7 @@ const st=d.k=="truck"?UP.filter(x=>x.n==d.n):[];
 const next=st.length?`<p class="next"><b>Next stop</b> ${fmt(st[0].dt)}, ${esc(st[0].tm)} · ${esc(st[0].pl)}${st.length>1?` <span>+${st.length-1} more</span>`:""}</p>`:"";
 const ps=stampsOf(d),pe=ps.length?earned():{},pn=ps.find(t=>!pe[t.code]);const tags=[d.k=="truck"?"Food truck":"",d.f?"Family-owned":"",d.nw?"New":"",pn?"Passport stamp: "+pn.name:""].filter(Boolean);
 const tb=(k,on,lbl,onl,fn)=>`<button class="tg" aria-pressed="${on}" onclick="${fn}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICS[k]}</svg>${on?onl:lbl}</button>`;
-return `<article class="card${hl}" id="c${d.id}"><div class="ct"><h2>${esc(d.n)}</h2>${m!=null?`<span class="mi">${m.toFixed(m<10?1:0)} mi</span>`:""}</div><p class="meta">${esc(d.c)} · ${esc(d.h)}</p>${tags.length?`<div class="tags">${tags.map(t=>`<span class="tag${t=="Family-owned"?" f":t=="New"?" n":t.startsWith("Passport")?" pp":""}">${esc(t)}</span>`).join("")}</div>`:""}${d.t?`<p class="nt">${esc(d.t)}</p>`:""}${menu}${next}${lk(d)}<div class="mine">${tb("save",sv,"Save","Saved",`tg('save',${d.id})`)}${tb("been",bn,"Been here","Been here",`tg('been',${d.id})`)}${tb("track",tr,"Track","Tracking",`trk(${d.id})`)}</div></article>`}
+return `<article class="card${hl}" id="c${d.id}"><div class="ct"><h2>${esc(d.n)}</h2>${m!=null?`<span class="mi">${fmtD(m)}</span>`:""}</div><p class="meta">${esc(d.c)} · ${esc(d.h)}</p>${tags.length?`<div class="tags">${tags.map(t=>`<span class="tag${t=="Family-owned"?" f":t=="New"?" n":t.startsWith("Passport")?" pp":""}">${esc(t)}</span>`).join("")}</div>`:""}${d.t?`<p class="nt">${esc(d.t)}</p>`:""}${menu}${next}${lk(d)}<div class="mine">${tb("save",sv,"Save","Saved",`tg('save',${d.id})`)}${tb("been",bn,"Been here","Been here",`tg('been',${d.id})`)}${tb("track",tr,"Track","Tracking",`trk(${d.id})`)}</div></article>`}
 function filters(){
 const on=(S.nat!="all")+(S.ar!="all")+(S.cu!="all");
 return `<div class="chips">${Object.keys(KINDS).map(k=>`<button class="chip" aria-pressed="${S.kind==k}" onclick="S.kind='${k}';S.pick=null;R()">${KINDS[k]}</button>`).join("")}</div><details class="flt more"${on?" open":""}><summary>More filters${on?` · ${on} on`:""}</summary><p class="fl">World food</p><div class="chips">${[["all",D.length],...NATN].map(n=>`<button class="chip" aria-pressed="${S.nat==n[0]}" onclick="S.nat=this.dataset.n;S.pick=null;R()" data-n="${n[0]}">${n[0]=="all"?"Any":n[0]} <small style="opacity:.7">${n[1]}</small></button>`).join("")}</div><p class="fl">Area</p><div class="chips">${["all",...AREAS].map(c=>`<button class="chip" aria-pressed="${S.ar==c}" onclick="S.ar='${c}';S.pick=null;R()">${c=="all"?"Any":c}</button>`).join("")}</div><p class="fl">Cuisine</p><div class="sels"><select id="cusel" aria-label="Cuisine" onchange="S.cu=this.value;S.pick=null;R()"><option value="all">Any cuisine</option>${CU.map(c=>`<option value="${esc(c)}"${S.cu==c?" selected":""}>${esc(c)}</option>`).join("")}</select></div>${on?`<div class="chips"><button class="chip" onclick="S.nat='all';S.ar='all';S.cu='all';R()">Clear these filters</button></div>`:""}</details>`}
@@ -932,7 +945,7 @@ const DEFG=c=>`<path d="${GLY[c][0]}" style="fill:none;stroke:#121417;stroke-wid
 const DEFS="<defs>"+Object.keys(GLY).map(c=>`<g id="g${c}"><path d="${GLY[c][0]}" style="fill:none;stroke:#121417;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round"/>${GLY[c][1]?`<path d="${GLY[c][1]}" style="fill:#121417"/>`:""}${c=="t"?`<path d="${WHEELS}" style="fill:#121417;stroke:#121417;stroke-width:1"/>`:""}</g>`).join("")+"</defs>";
 function nearList(){const el=$("#near");if(!el)return;const c=HOME?pr(HOME.la,HOME.ln):[V.x,V.y];
 const L=D.filter(x=>x.la!=null&&ok(x)).map(x=>{const p=pr(x.la,x.ln);return{x,dd:Math.hypot(p[0]-c[0],p[1]-c[1])}}).sort((a,b)=>a.dd-b.dd).slice(0,6);
-el.innerHTML=`<h3>${HOME?(HOME.gps?"Closest to you":"Closest to "+HOME.z+" ("+esc(HOME.n)+")"):"Closest to the middle of the map"}</h3>`+(L.length?L.map(r=>`<button class="nr" onclick="pick(${r.x.id})"><i style="background:${CVAR[CAT(r.x)]}"></i><span>${esc(r.x.n)}<small>${esc(r.x.c)} · ${esc(r.x.h)}</small></span><b>${r.dd.toFixed(r.dd<10?1:0)} mi</b></button>`).join(""):'<p class="sub">No places match these filters.</p>')}
+el.innerHTML=`<h3>${HOME?(HOME.gps?"Closest to you":"Closest to "+HOME.z+" ("+esc(HOME.n)+")"):"Closest to the middle of the map"}</h3>`+(L.length?L.map(r=>`<button class="nr" onclick="pick(${r.x.id})"><i style="background:${CVAR[CAT(r.x)]}"></i><span>${esc(r.x.n)}<small>${esc(r.x.c)} · ${esc(r.x.h)}</small></span><b>${HOME?fmtD(r.dd):mfmt(r.dd)}</b></button>`).join(""):'<p class="sub">No places match these filters.</p>')}
 function pick(id){const d=D.find(x=>x.id==id);if(!d)return;S.sel={t:"p",id};const p=pr(d.la,d.ln);detail();flyTo({x:p[0],y:p[1],w:Math.min(V.w,4)},500);const m=$("#mdet");if(m)m.scrollIntoView({block:"nearest",behavior:RM.matches?"auto":"smooth"})}
 function stopsAt(i){const s=STOPS[i],key=s[5]+","+s[6];return UP.filter(u=>u.la+","+u.ln==key)}
 function detail(){
@@ -961,6 +974,39 @@ if(near.length&&near[0].m.t=="g"){const g=near[0].m.g;flyTo({x:g.x,y:g.y,w:Math.
 svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
 svg.addEventListener("wheel",e=>{e.preventDefault();const r=rel(e.clientX,e.clientY);zoomAt(r[0],r[1],V.w*(e.deltaY>0?1.15:1/1.15));sched()},{passive:false})}
 // ---- trucks tab ----
+// ---- game day & show night ----
+const VENUES=[
+{id:"busch",n:"Busch Stadium",k:"Sports",t:"Cardinals",ad:"700 Clark Ave, St. Louis, MO 63102",la:38.6226,ln:-90.1928},
+{id:"ent",n:"Enterprise Center",k:"Sports",t:"Blues, concerts",ad:"1401 Clark Ave, St. Louis, MO 63103",la:38.6268,ln:-90.2026},
+{id:"egz",n:"Energizer Park",k:"Sports",t:"St. Louis CITY SC",ad:"2100 Market St, St. Louis, MO 63103",la:38.6310,ln:-90.2105},
+{id:"dome",n:"The Dome at America’s Center",k:"Sports",t:"Battlehawks, big events",ad:"701 Convention Plaza, St. Louis, MO 63101",la:38.6327,ln:-90.1885},
+{id:"chz",n:"Chaifetz Arena",k:"Sports",t:"SLU Billikens, concerts",ad:"1 S Compton Ave, St. Louis, MO 63103",la:38.6305,ln:-90.2295},
+{id:"fam",n:"Family Arena",k:"Sports",t:"St. Charles events",ad:"2002 Arena Pkwy, St. Charles, MO 63303",la:38.8060,ln:-90.5080},
+{id:"fox",n:"Fabulous Fox Theatre",k:"Shows",t:"Broadway, concerts",ad:"527 N Grand Blvd, St. Louis, MO 63103",la:38.6395,ln:-90.2318},
+{id:"powell",n:"Powell Hall",k:"Shows",t:"St. Louis Symphony",ad:"718 N Grand Blvd, St. Louis, MO 63103",la:38.6402,ln:-90.2328},
+{id:"stifel",n:"Stifel Theatre",k:"Shows",t:"Concerts, comedy",ad:"1400 Market St, St. Louis, MO 63103",la:38.6297,ln:-90.2000},
+{id:"muny",n:"The Muny",k:"Shows",t:"Summer musicals",ad:"1 Theatre Dr, St. Louis, MO 63112",la:38.6405,ln:-90.2955},
+{id:"pag",n:"The Pageant",k:"Shows",t:"Concerts on the Delmar Loop",ad:"6161 Delmar Blvd, St. Louis, MO 63112",la:38.6556,ln:-90.3010},
+{id:"amp",n:"Hollywood Casino Amphitheatre",k:"Shows",t:"Summer concerts",ad:"14141 Riverport Dr, Maryland Heights, MO 63043",la:38.7265,ln:-90.4535},
+{id:"fac",n:"The Factory",k:"Shows",t:"Concerts in Chesterfield",ad:"17105 N Outer 40 Rd, Chesterfield, MO 63005",la:38.6645,ln:-90.5700}];
+const vdist=(v,la,ln)=>{const a=pr(v.la,v.ln),b=pr(la,ln);return Math.hypot(a[0]-b[0],a[1]-b[1])};
+const nrow=(d,m,walk)=>`<button class="nr" onclick="${d.la!=null?`showOnMap(${d.id})`:`S.v='x';S.pick=${d.id};R();scrollTo(0,0)`}"><i style="background:${CVAR[CAT(d)]}"></i><span>${esc(d.n)}<small>${esc(d.c)} · ${esc(d.h)}</small></span><b>${walk?wmin(m)+" min walk":mfmt(m)}<small>${walk?mfmt(m):"short drive"}</small></b></button>`;
+function venueView(){const v=VENUES.find(x=>x.id==S.ven)||VENUES[0];
+const near=D.filter(d=>d.la!=null&&d.k!="truck").map(d=>({d,m:vdist(v,d.la,d.ln)})).sort((a,b)=>a.m-b.m);
+const eat=near.filter(r=>!r.d.s),sweet=near.filter(r=>r.d.s);
+const pickList=(L,n)=>{const w=L.filter(r=>r.m<=1);return w.length>=3?{l:w.slice(0,n),walk:1}:{l:L.filter(r=>r.m<=4).slice(0,n),walk:0}};
+const B=pickList(eat,8),A=pickList(sweet,5);
+const tr=UP.filter(u=>vdist(v,u.la,u.ln)<=1.2);
+const chips=k=>VENUES.filter(x=>x.k==k).map(x=>`<button class="chip" aria-pressed="${x.id==v.id}" onclick="S.ven='${x.id}';R()">${esc(x.n)}</button>`).join("");
+return `<div class="card"><button class="act" onclick="S.v='x';R()" style="margin-bottom:10px">← Back to Explore</button><h2>Game day & show night</h2><p class="sub" style="margin-bottom:0">Pick where you’re headed. We’ll show food you can walk to before, and dessert or drinks after.</p></div>
+<h2 class="h evs">Games</h2><div class="chips vchips">${chips("Sports")}</div>
+<h2 class="h evs">Shows & concerts</h2><div class="chips vchips">${chips("Shows")}</div>
+<article class="card ven"><div class="evh"><div class="evd ${v.k=="Sports"?"ss":"pk"}"><small>${v.k=="Sports"?"Game":"Show"}</small><b>${v.k=="Sports"?"Day":"Night"}</b></div><div><h2>${esc(v.n)}</h2><div class="sub">${esc(v.t)}</div><div class="evw">${esc(v.ad)}</div></div></div>
+<div class="acts">${dbt(v.ad,"btn")}<button class="btn" onclick="S.v='m';S.sel=null;const p=pr(${v.la},${v.ln});V={x:p[0],y:p[1],w:2.4};R();scrollTo(0,0)">Map</button></div></article>
+<div class="card near"><h3>Before: eat ${B.walk?"within walking distance":"a short drive away"}</h3>${B.l.length?B.l.map(r=>nrow(r.d,r.m,B.walk)).join(""):`<p class="sub">No places in the app near here yet.</p>`}</div>
+<div class="card near"><h3>After: dessert & drinks ${A.walk?"nearby":"a short drive away"}</h3>${A.l.length?A.l.map(r=>nrow(r.d,r.m,A.walk)).join(""):`<p class="sub">No sweets or drinks in the app near here yet.</p>`}</div>
+${tr.length?`<div class="card near"><h3>Food trucks near here this week</h3>${tr.slice(0,5).map(u=>`<button class="nr" onclick="S.v='t';S.tv='w';R();scrollTo(0,0)"><i style="background:#FF4B4B;border-radius:3px;transform:rotate(45deg)"></i><span>${esc(u.n)}<small>${esc(u.pl)}</small></span><b>${(q=>MSH[q.m-1]+" "+q.d)(dparts(u.dt))}<small>${esc(u.tm||"")}</small></b></button>`).join("")}</div>`:""}
+<p class="legend" style="margin:8px 16px 16px">Walk times assume about 20 minutes a mile. Check each place’s hours on game days, since some close early or fill up fast.</p>`}
 // ---- truck events calendar ----
 // k: d = dated event, s = seasonal series (dates not posted yet), p = food truck park (all year)
 const EVENTS=[
@@ -998,16 +1044,18 @@ const t=D.filter(d=>d.k=="truck"&&ok(d)).sort((p,q)=>(UP.some(s=>s.n==q.n)-UP.so
 return truckTabs()+`<div class="card"><h2>Truck stops this week</h2><p class="sub" style="margin-bottom:0">Posted by trucks on the <a class="lk" href="https://www.stlfta.com/" target="_blank" rel="noopener">St. Louis Food Truck Association</a> site as of Dec 14. Some are workplace lunches that may be for employees only. Plans change, so check the truck’s live schedule before you go.</p></div>${sched}<h2 class="h" style="margin:18px 16px 0">All trucks</h2>${filters()}${list(t,"No trucks match these filters.")}`}
 function truckTabs(){const n=EVENTS.filter(e=>e.k=="d"&&e.e>=TODAY).length;return `<div class="segs" role="tablist"><button role="tab" aria-selected="${S.tv!="e"}" onclick="S.tv='w';R()">This week’s stops</button><button role="tab" aria-selected="${S.tv=="e"}" onclick="S.tv='e';R()">Events${n?` <span class="cnt">${n}</span>`:""}</button></div>`}
 function R(){
+{const hm=S.v=="m";$(".sur").hidden=hm;$("#sd").hidden=hm;$("#sdn").hidden=hm}
 $(".tabs").innerHTML=Object.keys(TABS).map(k=>`<button role="tab" aria-selected="${S.v==k}" onclick="S.v='${k}';R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>${TABS[k]}</button>`).join("");
 $("#sd").innerHTML=[0,5,10,25].map(m=>`<button class="chip" aria-pressed="${S.smax==m}" onclick="S.smax=${m};R()">${m?"Within "+m+" mi":"Any distance"}</button>`).join("");
 $("#sdn").textContent=S.smax?(HOME?`Counting from ${HOME.gps?"your location":"your ZIP, "+HOME.z}. Your filters apply too.`:"Counting from downtown St. Louis. Add your ZIP below to count from you."):"Picks a random place that matches your filters.";
 const a=D.filter(ok);let h="";
 if(S.v=="x"){let f=a.slice();if(S.sort=="near")f.sort((p,q)=>(mi(p)??1e9)-(mi(q)??1e9));else f.sort((p,q)=>p.n.localeCompare(q.n));const pk=S.pick?D.find(x=>x.id==S.pick):null;if(pk)f=f.filter(x=>x.id!=pk.id);
 const pm=pk?mi(pk):null;
-h=(S.smsg?`<p class="warn">${S.smsg}</p>`:"")+(pk?`<section class="surp" id="surp"><div class="sh"><b>Your surprise pick</b><span>${pm!=null?pm.toFixed(pm<10?1:0)+" mi "+(HOME?"from "+(HOME.gps?"you":HOME.z):"from downtown"):"No map pin"}</span></div>${card(pk)}<div class="row"><button class="act go" onclick="sur()">Try another</button>${pk.la!=null?`<button class="act" onclick="showOnMap(${pk.id})">Show on map</button>`:""}<button class="act" onclick="S.pick=null;R()">Close</button></div></section>`:"")+zipBar()+filters()+`<div class="chips"><button class="chip" aria-pressed="${S.sort=="az"}" onclick="S.sort='az';R()">A to Z</button><button class="chip" aria-pressed="${S.sort=="near"}" onclick="S.sort='near';R()">${HOME?"Nearest to "+(HOME.gps?"me":HOME.z):"Nearest to downtown"}</button></div><p class="legend" style="margin-top:8px">${f.length} places</p>`+list(f,"No matches. Try another cuisine or filter.")+`<p class="legend" style="margin:20px 16px 8px">Prices show only where I could verify them online, and they may change. A Menu button appears only when a place posts its menu on its own website; Order online opens an ordering site’s menu.</p>`}
+h=(S.smsg?`<p class="warn">${S.smsg}</p>`:"")+(pk?`<section class="surp" id="surp"><div class="sh"><b>Your surprise pick</b><span>${pm!=null?fmtD(pm)+" "+(HOME?"from "+(HOME.gps?"you":HOME.z):"from downtown"):"No map pin"}</span></div>${card(pk)}<div class="row"><button class="act go" onclick="sur()">Try another</button>${pk.la!=null?`<button class="act" onclick="showOnMap(${pk.id})">Show on map</button>`:""}<button class="act" onclick="S.pick=null;R()">Close</button></div></section>`:"")+zipBar()+`<button class="vgo" onclick="S.v='g';R();scrollTo(0,0)"><span><b>Going to a game or show?</b><small>Food you can walk to near Busch, the Fox, Energizer Park and more</small></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`+filters()+`<div class="chips"><button class="chip" aria-pressed="${S.sort=="az"}" onclick="S.sort='az';R()">A to Z</button><button class="chip" aria-pressed="${S.sort=="near"}" onclick="S.sort='near';R()">${HOME?"Nearest to "+(HOME.gps?"me":HOME.z):"Nearest to downtown"}</button></div><p class="legend" style="margin-top:8px">${f.length} places</p>`+list(f,"No matches. Try another cuisine or filter.")+`<p class="legend" style="margin:20px 16px 8px">Prices show only where I could verify them online, and they may change. A Menu button appears only when a place posts its menu on its own website; Order online opens an ordering site’s menu.</p>`}
 else if(S.v=="m")h=mapView();
 else if(S.v=="k")h=trackView();
 else if(S.v=="t")h=trucksView();
+else if(S.v=="g")h=venueView();
 else if(S.v=="p")h=passView();
 else{const sv=D.filter(d=>L.save.includes(d.id)),bn=D.filter(d=>L.been.includes(d.id));h=`<div class="card"><h2>Directions open in</h2><div class="chips" style="padding:8px 0 0;margin:0;flex-wrap:wrap;overflow:visible">${[["","Ask each time"],["apple","Apple Maps"],["google","Google Maps"]].map(o=>`<button class="chip" aria-pressed="${MP==o[0]}" onclick="setMP('${o[0]}')">${o[1]}</button>`).join("")}</div></div><div class="card"><h2>Move your list</h2><p class="sub">Copy your saved places, visits and tracked trucks into another copy of the app.</p><div class="row"><button class="act" onclick="expL()">Get my list code</button><button class="act" onclick="$('#lcode').hidden=false;$('#lcode').value='';$('#lload').hidden=false;$('#lcode').focus()">Load a list code</button></div><textarea id="lcode" hidden rows="3" aria-label="List code" style="width:100%;margin-top:10px;font:14px ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px"></textarea><button class="act go" id="lload" hidden onclick="impL()">Load it</button><p class="legend" id="lmsg" style="margin:6px 0 0"></p></div><p class="stat">Visited ${bn.length} of ${D.length} places</p><h2 class="h" style="margin:14px 16px 0">Want to try</h2>`+list(sv,"Tap Try on any place to start your list.")+`<h2 class="h" style="margin:14px 16px 0">Been there</h2>`+list(bn,"Places you mark visited show up here.")}
 $("#app").innerHTML=h;
@@ -1015,6 +1063,11 @@ if(S.v=="m"){bindMap();drawMap();detail()}}
 R();
 </script>
 
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script>
+function showUpd(){if(document.getElementById("upd"))return;const d=document.createElement("div");d.id="upd";d.className="upd";d.setAttribute("role","status");d.innerHTML='<span><b>New version ready</b><small>Tap Refresh to get the latest STL Bites.</small></span><button type="button">Refresh</button>';d.querySelector("button").onclick=()=>location.reload();document.body.appendChild(d)}
+if("serviceWorker" in navigator)addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").then(reg=>{const had=!!navigator.serviceWorker.controller;
+navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had)showUpd()});
+const chk=()=>reg.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()});setInterval(chk,30*60*1000)}).catch(()=>{})});
+</script>
 </body>
 </html>
