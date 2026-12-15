@@ -12,9 +12,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;--bg:#18191C;--card:#24262A;--ink:#F3F4F6;--mut:#AEB3BB;--line:#3A3D43;--brand:#FF4B4B;--onb:#FFFFFF;--acc:#FF4B4B;--accink:#FFFFFF;--fam:#FF8A7A;--sw:#FF8AD8;--trk:#7BE495;--drk:#C9A2FF;--dot:#5CC8FF;--land:#1E2226;--park:#213A2A;--water:#2B6A92;--water2:#8FD0F5;--road:#D9A441;--roadc:#121417;--state:#5A6168;--urban:#272C31;--loc:#4A5058;--locc:#141618;--str:#32373D}
 *{min-width:0}
@@ -73,6 +75,7 @@ button.btn,button.btn.dbtn{background:none;font:600 .9rem system-ui,sans-serif;c
 .vgo b{display:block;font-size:1.02rem}.vgo small{display:block;color:var(--mut);font-size:.84rem;margin-top:2px}.vgo svg{flex:none;color:#FF8A8A}
 .vchips{flex-wrap:wrap;overflow:visible}
 .near .nr b{display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap}.near .nr b small{font-weight:500;color:var(--mut);font-size:.75rem}
+article.card{content-visibility:auto;contain-intrinsic-size:auto 260px}
 .tag.n{background:var(--acc);border-color:var(--acc);color:var(--accink)}
 .nt{margin:10px 0 0;font-size:.95rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .known{margin:8px 0 0;font-size:.9rem;color:var(--mut)}.known b{color:var(--ink);font-weight:600;margin-right:4px}
@@ -144,7 +147,8 @@ select{font:inherit;font-size:16px;padding:9px;min-height:44px;border:1px solid 
 .stop small{color:var(--mut)}
 button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}img{max-width:100%}
-#ml{width:100%;height:min(70vh,560px)}
+#ml,.mlwait{width:100%;height:min(70vh,560px)}
+.mlwait{display:flex;align-items:center;justify-content:center;color:var(--mut);background:#1E2226;font-size:.95rem}
 .maplibregl-ctrl-attrib{font-size:11px}
 .maplibregl-ctrl-group{background:var(--card)!important}.maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1)}
 .maplibregl-ctrl-attrib.maplibregl-compact{background:rgba(36,38,42,.9)!important;color:var(--mut)}.maplibregl-ctrl-attrib a{color:var(--mut)!important}
@@ -164,7 +168,6 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 <nav class="tabs" role="tablist"></nav>
 <main id="app"></main>
 <div id="msheet" class="msheet" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle"><h2 id="mtitle">Open directions in</h2><a id="mapple" class="mbtn" target="_blank" rel="noopener" onclick="pickMP('apple')">Apple Maps</a><a id="mgoogle" class="mbtn" target="_blank" rel="noopener" onclick="pickMP('google')">Google Maps</a><label class="mrem"><input type="checkbox" id="mrem"> Remember my choice</label><button class="act" onclick="$('#msheet').hidden=true">Cancel</button><p class="legend">You can change this later under My list.</p></div></div>
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 const D=[
 {id:1,n:"Gioia’s Deli",k:"shop",c:"Italian deli",s:"",f:1,nw:0,h:"The Hill",la:38.6178,ln:-90.2812,w:"https://www.gioiasdeli.com/menu",t:"Open since 1918, owned by the Donley family.",m:[["Original Hot Salami, regular",11],["Original Hot Salami, large",13.5],["Hot Salami & Roast Beef, regular",11],["Chocolate chip cookie",2.5],["Kids sandwich",6]]},
@@ -823,7 +826,15 @@ for(const a of pts){if(used.has(a.d.id))continue;const m=pts.filter(b=>!used.has
 const cx=m.reduce((t,b)=>t+b.p[0],0)/m.length,cy=m.reduce((t,b)=>t+b.p[1],0)/m.length,sp=Math.max(...m.map(b=>Math.hypot(b.p[0]-cx,b.p[1]-cy)));G.push({ids:m.map(b=>b.d.id),x:cx,y:cy,sp})}
 return{G,used}}
 const GW=9;
-const GL=(()=>{try{const c=document.createElement("canvas");return !!(window.maplibregl&&(c.getContext("webgl2")||c.getContext("webgl")))}catch(e){return false}})();
+let GL=(()=>{try{const c=document.createElement("canvas");return !!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){return false}})();
+const MLCDN="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl";let MLP=null;
+function loadML(){if(window.maplibregl)return Promise.resolve();if(MLP)return MLP;
+MLP=new Promise((ok,no)=>{const l=document.createElement("link");l.rel="stylesheet";l.href=MLCDN+".css";document.head.appendChild(l);
+const sc=document.createElement("script");sc.src=MLCDN+".js";sc.async=true;sc.onload=()=>window.maplibregl?ok():no();sc.onerror=no;document.head.appendChild(sc)});
+MLP.catch(()=>{MLP=null});return MLP}
+// warm up in the background after the first screen is drawn, so the Map tab opens fast
+const IDLE=window.requestIdleCallback||(f=>setTimeout(f,1200));
+if(GL)addEventListener("load",()=>IDLE(()=>{loadML().catch(()=>{});fetch("https://tiles.openfreemap.org/styles/dark").catch(()=>{})}));
 let ML=null,MLD=null,VL="",MLfb=0,ZT=12;
 const unpr=(x,y)=>[x/KX+O.ln,O.la-y/KY];
 const mW=()=>(MLD&&MLD.clientWidth)||360;
@@ -838,13 +849,15 @@ function stopImg(){return cimg(26,(x,s)=>{const m=s/2;x.translate(m,m);x.rotate(
 function grpImg(n){const r=n>9?17:15,sz=(r+7)*2;return cimg(sz,(x,s)=>{const m=s/2;x.beginPath();x.arc(m,m,r+5,0,7);x.fillStyle="rgba(243,244,246,.22)";x.fill();x.beginPath();x.arc(m,m,r,0,7);x.fillStyle="#F3F4F6";x.fill();x.lineWidth=2;x.strokeStyle="#121417";x.stroke();
 x.fillStyle="#121417";x.font="800 14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(String(n),m,m+.5)})}
 function mlMount(){const slot=$("#mlslot");if(!slot)return;
+if(!window.maplibregl){if(!slot.querySelector(".mlwait")&&!MLD)slot.innerHTML='<div class="mlwait">Loading map…</div>';loadML().then(()=>{if($("#mlslot"))mlMount()}).catch(()=>{GL=false;R()});return}
+const w=slot.querySelector(".mlwait");if(w)w.remove();
 if(!MLD){MLD=document.createElement("div");MLD.id="ml";slot.appendChild(MLD);const c=unpr(V.x,V.y);ZT=w2z(GW,38.63);
-ML=new maplibregl.Map({container:MLD,style:"https://tiles.openfreemap.org/styles/dark",center:c,zoom:w2z(V.w,c[1]),attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false});
+ML=new maplibregl.Map({container:MLD,style:"https://tiles.openfreemap.org/styles/dark",center:c,zoom:w2z(V.w,c[1]),attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false,pixelRatio:Math.min(window.devicePixelRatio||1,2),fadeDuration:0,refreshExpiredTiles:false,maxPitch:0,minZoom:6,maxZoom:18,maxBounds:[[-92.4,37.4],[-88.0,39.9]],maxTileCacheSize:300});
 ML.touchZoomRotate.disableRotation();ML.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
 const fb=()=>{if(!MLfb){MLfb=1;ML.setStyle("https://tiles.openfreemap.org/styles/liberty")}};
 const tm=setTimeout(()=>{if(!ML.isStyleLoaded())fb()},8000);
 ML.on("error",()=>{if(!ML.isStyleLoaded()&&!ML.getSource("places"))fb()});
-ML.on("style.load",()=>{clearTimeout(tm);mlLayers()});
+ML.on("style.load",()=>{clearTimeout(tm);try{(ML.getStyle().layers||[]).forEach(l=>{if(/poi|housenumber|aerialway|ferry|building-3d/i.test(l.id))ML.setLayoutProperty(l.id,"visibility","none")})}catch(e){}mlLayers()});
 ML.on("styleimagemissing",e=>{const id=e.id;if(/^grp-\d+$/.test(id)&&!ML.hasImage(id))ML.addImage(id,grpImg(+id.slice(4)),{pixelRatio:PR})});
 ML.on("moveend",()=>{const c=ML.getCenter(),p=pr(c.lat,c.lng);V={x:p[0],y:p[1],w:z2w(ML.getZoom(),c.lat)};VL=JSON.stringify(V);nearList()});
 const HL=["grp","places-i","places-g","stops-c"];
