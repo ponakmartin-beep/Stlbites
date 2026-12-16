@@ -539,6 +539,9 @@ body.haspb{padding-bottom:calc(166px + env(safe-area-inset-bottom,0px))}
 .plbar{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(var(--tabh,80px) + 8px);max-width:700px;padding:8px;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .mtoast{bottom:calc(var(--tabh,80px) + 10px)}
 body.haspb .mtoast{bottom:calc(var(--tabh,80px) + 78px)}
+
+/* cards: C2 trim - details live on the place page */
+#app article.card .sgh,#app article.card .pkn,#app article.card .menu,#app article.card .known,#app article.card .wps{display:none}
 [hidden]{display:none!important}img{max-width:100%}
 #ml{width:100%;height:min(70vh,560px)}
 .maplibregl-ctrl-attrib{font-size:11px}
@@ -1184,7 +1187,7 @@ function showOnMap(id){const d=D.find(x=>x.id==id);if(!d||d.la==null)return;S.v=
 const ICS={save:'<path class="fl" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',been:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',track:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',share:'<path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M6 11H5v10h14V11h-1"/>'};
 const kindOf=u=>/facebook\.com/.test(u)?"Facebook":/instagram\.com/.test(u)?"Instagram":/stlfta\.com|bestfoodtrucks|cityfoundrystl/.test(u)?"Profile":"Website";
 const bt=(u,t,c)=>`<a class="btn${c?" "+c:""}" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
-let NOAB=0,PLV=0;function lk(d){const a=[];if(d.mu)a.push(bt(d.mu,"Menu","pri"));if(d.ord)a.push(bt(d.ord,"Order direct"));
+let NOAB=0,PLV=0;function lk(d){const a=[];if(d.mu)a.push(bt(d.mu,"Menu","pri"));else if(d.sl&&d.m.length)a.push(`<button type="button" class="btn pri" onclick="openPlace('${d.sl}');S.ptab='m';S.pfx=1;R();scrollTo(0,0)">Menu</button>`);if(d.ord)a.push(bt(d.ord,"Order direct"));
 if(!NOAB){if(d.k!="truck"&&(d.la!=null||/\d/.test(d.h)))a.push(`${dbt(d.n+" "+d.h,"btn")}`);
 if(d.k!="truck"&&d.la!=null)a.push(rbt(d.la,d.ln,d.n,"btn"));
 if(d.k=="truck"){const ns=UP.find(x=>x.n==d.n&&x.la!=null);if(ns)a.push(rbt(ns.la,ns.ln,d.n+" at "+ns.pl,"btn"))}}
