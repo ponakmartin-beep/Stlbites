@@ -19,6 +19,28 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;--bg:#18191C;--card:#24262A;--ink:#F3F4F6;--mut:#AEB3BB;--line:#3A3D43;--brand:#FF4B4B;--onb:#FFFFFF;--acc:#FF4B4B;--accink:#FFFFFF;--fam:#FF8A7A;--sw:#FF8AD8;--trk:#7BE495;--drk:#C9A2FF;--dot:#5CC8FF;--land:#1E2226;--park:#213A2A;--water:#2B6A92;--water2:#8FD0F5;--road:#D9A441;--roadc:#121417;--state:#5A6168;--urban:#272C31;--loc:#4A5058;--locc:#141618;--str:#32373D}
+:root[data-theme=light]{color-scheme:light;--bg:#F5F3EF;--card:#FFFFFF;--ink:#17181B;--mut:#5A6069;--line:#DCD8D1;--brand:#C62828;--acc:#D42A2A;--fam:#B4380F;--sw:#B5207F;--trk:#17804A;--drk:#6A3FC4;--dot:#1A73AE;--land:#ECEEE8;--park:#CDE4C5;--water:#9FCDEB;--water2:#1F5F8A;--road:#E3A634;--roadc:#FFFFFF;--state:#9AA0A6;--urban:#E2E0DA;--loc:#B5BAC0;--locc:#FFFFFF;--str:#D5D1CA}
+:root[data-theme=light] .tabs{box-shadow:0 -2px 12px rgba(0,0,0,.06)}
+:root[data-theme=light] .tag.pp,:root[data-theme=light] .badge.on{color:#8A5A00;border-color:#C98A00;background:rgba(246,196,83,.15)}
+:root[data-theme=light] .pass{background:linear-gradient(160deg,#FCE3E1,#FFFFFF 55%);border-color:#F1C4C0}
+:root[data-theme=light] .pbar{background:#E7E3DC}
+:root[data-theme=light] .stamp{background:none}
+:root[data-theme=light] .stamp.off{--sc:#A3A8AE;color:#7A8088}
+:root[data-theme=light] .stamp[aria-expanded="true"]{box-shadow:0 0 0 3px #17181B}
+:root[data-theme=light] .toast{background:#FFFFFF;border-color:#F1C4C0;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+:root[data-theme=light] .segs .cnt{background:rgba(0,0,0,.08)}
+:root[data-theme=light] .evd{background:#FDECEA;border-color:#F1C4C0}
+:root[data-theme=light] .evd small,:root[data-theme=light] .stats b,:root[data-theme=light] .url,:root[data-theme=light] .vgo svg,:root[data-theme=light] .mvf a{color:#C62828}
+:root[data-theme=light] .evd.now small{color:#17181B}
+:root[data-theme=light] .evd.ss{background:#F1ECFB;border-color:#D7CBF2}:root[data-theme=light] .evd.ss small{color:#6A3FC4}
+:root[data-theme=light] .evd.pk{background:#E7F5EC;border-color:#BFE3CB}:root[data-theme=light] .evd.pk small{color:#17804A}
+:root[data-theme=light] .vgo{border-color:#F1C4C0;background:linear-gradient(135deg,#FDECEA,#FFF6F5)}
+:root[data-theme=light] .sf .sb{color:#8A5A00}
+:root[data-theme=light] .si,:root[data-theme=light] .mic{background:rgba(212,42,42,.10)}
+:root[data-theme=light] .si svg,:root[data-theme=light] .mic svg{stroke:#C62828}
+:root[data-theme=light] .mvi.hot{border-color:#EBA9A3;background:linear-gradient(135deg,#FDE3E0,#FFFFFF 70%)}
+:root[data-theme=light] .msheet{background:rgba(0,0,0,.35)}
+.thm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.thm .chip{margin:0;padding:10px 4px;min-height:44px;font-size:.9rem;white-space:nowrap;text-align:center;justify-content:center}
 *{min-width:0}
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 56px)}
 body{margin:0 auto;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;max-width:720px;overflow-x:clip;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
@@ -177,6 +199,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 </style>
 </head>
 <body>
+<script>try{const m=localStorage.getItem("stltheme")||"dark";document.documentElement.dataset.theme=m=="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):m}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <header>
 <h1>STL Bites</h1>
 <p>Find new food in St. Louis and within 60 miles: trucks, family shops, bakeries, sweets and drinks.</p>
@@ -852,7 +875,7 @@ const sc=document.createElement("script");sc.src=MLCDN+".js";sc.async=true;sc.on
 MLP.catch(()=>{MLP=null});return MLP}
 // warm up in the background after the first screen is drawn, so the Map tab opens fast
 const IDLE=window.requestIdleCallback||(f=>setTimeout(f,1200));
-if(GL)addEventListener("load",()=>IDLE(()=>{loadML().catch(()=>{});fetch("https://tiles.openfreemap.org/styles/dark").catch(()=>{})}));
+if(GL)addEventListener("load",()=>IDLE(()=>{loadML().catch(()=>{});fetch(MLSTY()).catch(()=>{})}));
 let ML=null,MLD=null,VL="",MLfb=0,ZT=12;
 const unpr=(x,y)=>[x/KX+O.ln,O.la-y/KY];
 const mW=()=>(MLD&&MLD.clientWidth)||360;
@@ -866,11 +889,13 @@ x.save();x.translate(m,m);x.scale(.68,.68);x.lineWidth=2.1/.68*.68*1.45;x.lineCa
 function stopImg(){return cimg(26,(x,s)=>{const m=s/2;x.translate(m,m);x.rotate(Math.PI/4);x.beginPath();x.roundRect?x.roundRect(-8,-8,16,16,3):x.rect(-8,-8,16,16);x.fillStyle="#FF4B4B";x.fill();x.lineWidth=2;x.strokeStyle="#fff";x.stroke()})}
 function grpImg(n){const r=n>9?17:15,sz=(r+7)*2;return cimg(sz,(x,s)=>{const m=s/2;x.beginPath();x.arc(m,m,r+5,0,7);x.fillStyle="rgba(243,244,246,.22)";x.fill();x.beginPath();x.arc(m,m,r,0,7);x.fillStyle="#F3F4F6";x.fill();x.lineWidth=2;x.strokeStyle="#121417";x.stroke();
 x.fillStyle="#121417";x.font="800 14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(String(n),m,m+.5)})}
+const MLSTY=()=>"https://tiles.openfreemap.org/styles/"+(document.documentElement.dataset.theme=="light"?"positron":"dark");
+window.onTheme=t=>{if(ML&&!MLfb)try{ML.setStyle(MLSTY())}catch(e){}};
 function mlMount(){const slot=$("#mlslot");if(!slot)return;
 if(!window.maplibregl){if(!slot.querySelector(".mlwait")&&!MLD)slot.innerHTML='<div class="mlwait">Loading map…</div>';loadML().then(()=>{if($("#mlslot"))mlMount()}).catch(()=>{GL=false;R()});return}
 const w=slot.querySelector(".mlwait");if(w)w.remove();
 if(!MLD){MLD=document.createElement("div");MLD.id="ml";slot.appendChild(MLD);const c=unpr(V.x,V.y);ZT=w2z(GW,38.63);
-ML=new maplibregl.Map({container:MLD,style:"https://tiles.openfreemap.org/styles/dark",center:c,zoom:w2z(V.w,c[1]),attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false,pixelRatio:Math.min(window.devicePixelRatio||1,2),fadeDuration:0,refreshExpiredTiles:false,maxPitch:0,minZoom:6,maxZoom:18,maxBounds:[[-92.4,37.4],[-88.0,39.9]],maxTileCacheSize:300});
+ML=new maplibregl.Map({container:MLD,style:MLSTY(),center:c,zoom:w2z(V.w,c[1]),attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false,pixelRatio:Math.min(window.devicePixelRatio||1,2),fadeDuration:0,refreshExpiredTiles:false,maxPitch:0,minZoom:6,maxZoom:18,maxBounds:[[-92.4,37.4],[-88.0,39.9]],maxTileCacheSize:300});
 ML.touchZoomRotate.disableRotation();ML.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
 const fb=()=>{if(!MLfb){MLfb=1;ML.setStyle("https://tiles.openfreemap.org/styles/liberty")}};
 const tm=setTimeout(()=>{if(!ML.isStyleLoaded())fb()},8000);
@@ -1036,6 +1061,12 @@ const SOON=[
 function soonView(){return pageTop("Coming soon")+`<p class="lead">STL Bites is growing. These are the next big features being planned. Each one needs a small free online service behind the app, so they’ll arrive one at a time.</p>
 <div class="soon">${SOON.map(f=>`<article class="sf"><div class="si"><svg viewBox="0 0 24 24" aria-hidden="true">${f[3]}</svg></div><div><h3>${f[0]}</h3><b class="sb">${f[2]}</b><p>${f[1]}</p><a class="act" href="${mail("Vote: "+f[0],"I'd use this feature: "+f[0]+".\n\nHow I'd use it (optional):\n")}">I want this</a></div></article>`).join("")}</div>
 <p class="legend" style="margin-top:14px">The features with the most votes get built first.</p>${mailNote("“I want this”")}</div>`}
+// ---- light / dark mode ----
+let THEME="dark";try{THEME=localStorage.getItem("stltheme")||"dark"}catch(e){}
+function applyTheme(){const t=THEME=="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):THEME;document.documentElement.dataset.theme=t;const mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.content=t=="light"?"#F5F3EF":"#18191C";if(window.onTheme)try{onTheme(t)}catch(e){}}
+function setTheme(m){THEME=m;try{localStorage.setItem("stltheme",m)}catch(e){}applyTheme();R()}
+try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{if(THEME=="auto")applyTheme()})}catch(e){}
+applyTheme();
 // ---- links to a single place: #p/<name> ----
 const SITE="https://ponakmartin-beep.github.io/Stlbites/";
 const plink=d=>SITE+"#p/"+d.sl;
@@ -1081,7 +1112,7 @@ const MORE=[
 ["about","About STL Bites","What the app does, where the info comes from, and how to send a fix.",'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>'],
 ["privacy","Privacy","What’s saved on your phone, and what isn’t collected.",'<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>']];
 function moreView(){return `<div class="mv"><h2 class="pgt">More</h2><div class="mvl">${MORE.map((x,i)=>`<button class="mvi${i?"":" hot"}" onclick="S.v='${x[0]}';R();scrollTo(0,0)"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true">${x[3]}</svg></span><span class="mtx"><b>${x[1]}</b><small>${x[2]}</small></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join("")}</div>
-<div class="card mvf"><b>Free, no ads, no accounts.</b><p>Questions or a spot we’re missing? Email <a href="${mail("Hello","")}">${EMAIL}</a>.</p></div></div>`}
+<div class="card mvf"><b>Look</b><p>Light mode is easier to read outside in bright sun.</p><div class="thm" role="group" aria-label="Look">${[["dark","Dark"],["light","Light"],["auto","Match phone"]].map(o=>`<button class="chip" aria-pressed="${THEME==o[0]}" onclick="setTheme('${o[0]}')">${o[1]}</button>`).join("")}</div></div><div class="card mvf"><b>Free, no ads, no accounts.</b><p>Questions or a spot we’re missing? Email <a href="${mail("Hello","")}">${EMAIL}</a>.</p></div></div>`}
 function aboutView(){const n=D.length,tr=D.filter(d=>d.k=="truck").length,fam=D.filter(d=>d.f).length;
 return pageTop("About STL Bites")+`<p>STL Bites is a free guide to finding new food in St. Louis and up to 60 miles around it: food trucks, family-owned spots, bakeries, sweets, drinks and food from around the world. It was made by someone from the St. Louis area who wanted one easy place to explore local food.</p>
 <div class="stats"><div><b>${n}</b><span>places</span></div><div><b>${tr}</b><span>food trucks</span></div><div><b>${STAMPS.length}</b><span>passport stamps</span></div></div>
