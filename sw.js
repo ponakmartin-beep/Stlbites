@@ -1,5 +1,5 @@
 // STL Bites offline support. VERSION changes automatically with every build.
-const VERSION = "stl-bites-b16dbcb93b";
+const VERSION = "stl-bites-2e15d48ebd";
 const TILES = "stl-map-tiles-v1", TILE_MAX = 1500;
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon-32.png",
   "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js", "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css"];
